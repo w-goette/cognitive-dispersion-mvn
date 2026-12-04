@@ -1,0 +1,31 @@
+group,test,mean_z,sd_z
+normal,"Logical Memory, immediate",0.34,0.97
+normal,"Logical Memory, delayed",0.43,0.92
+normal,"Digit Span Forward",-0.06,0.99
+normal,"Digit Span Backward",1.99,1.25
+normal,"Animal fluency",0.04,1.00
+normal,"Vegetable fluency",1.03,1.08
+normal,"Trail Making Test Part A",-0.05,0.86
+normal,"Trail Making Test Part B",-0.09,0.84
+normal,"Digit Symbol (Coding)",0.54,1.02
+normal,"Boston Naming Test",-0.30,0.85
+mci_converter,"Logical Memory, immediate",-0.23,1.07
+mci_converter,"Logical Memory, delayed",-0.18,1.06
+mci_converter,"Digit Span Forward",-0.25,0.94
+mci_converter,"Digit Span Backward",1.64,1.39
+mci_converter,"Animal fluency",-0.30,0.99
+mci_converter,"Vegetable fluency",0.57,1.16
+mci_converter,"Trail Making Test Part A",-0.16,0.96
+mci_converter,"Trail Making Test Part B",-0.35,1.02
+mci_converter,"Digit Symbol (Coding)",0.08,1.00
+mci_converter,"Boston Naming Test",-0.56,1.06
+dementia_converter,"Logical Memory, immediate",-0.78,1.18
+dementia_converter,"Logical Memory, delayed",-0.88,1.22
+dementia_converter,"Digit Span Forward",-0.21,1.03
+dementia_converter,"Digit Span Backward",1.46,1.40
+dementia_converter,"Animal fluency",-0.50,1.02
+dementia_converter,"Vegetable fluency",0.04,1.29
+dementia_converter,"Trail Making Test Part A",-0.25,1.00
+dementia_converter,"Trail Making Test Part B",-0.53,1.10
+dementia_converter,"Digit Symbol (Coding)",-0.08,1.08
+dementia_converter,"Boston Naming Test",-0.52,1.05

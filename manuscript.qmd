@@ -1,0 +1,2568 @@
+---
+format:
+  docx:
+    reference-doc: apa-reference.docx
+bibliography: references.bib
+csl: apa.csl
+link-citations: false
+filters:
+  - at: post-quarto
+    path: filters/equations.lua
+crossref:
+  eq-prefix: Equation
+params:
+  table_style: apa
+  figure_mode: color
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: tiff
+    dpi: 300
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("R/analysis.R")
+source("R/figures.R")
+source("R/published.R")
+source("R/results.R")
+source("R/simulations.R")
+sims <- run_simulations() # cached in results/simulations.rds
+options(ms.table_style = params$table_style)
+source("R/tables.R")
+export_figures("figures") # color and black-and-white PDF and PNG files
+r7_at   <- function(d) sims$r7[sims$r7$delta == d, ]
+r7_peak <- sims$r7[which.max(sims$r7$es2_floor), ]
+t5_d    <- function(i) sims$table5$d[i]
+```
+
+::: {custom-style="Title Block"}
+**What Should Cognitive Dispersion Look Like? Expectations, Artifacts,
+and Published Findings Under a Multivariate Normal Model**
+:::
+
+::: {custom-style="Title Block"}
+William F. Goette^1^
+:::
+
+::: {custom-style="Title Block"}
+^1^Department of Psychiatry, University of Texas Southwestern Medical
+Center
+:::
+
+::: {custom-style="Title Block"}
+**Author Note**
+:::
+
+William F. Goette <https://orcid.org/0000-0003-2909-1068>
+
+Correspondence concerning this article should be addressed to William F.
+Goette, Department of Psychiatry, University of Texas Southwestern
+Medical Center, 5323 Harry Hines Blvd, Dallas, TX 75390, United States.
+Email:
+[William.Goette\@UTSouthwestern.edu](mailto:William.Goette@UTSouthwestern.edu){.email}
+
+::: {custom-style="Page Break Before"}
+**Abstract**
+:::
+
+::: {custom-style="No Indent"}
+**Objective:** Intraindividual variability across a test battery
+(dispersion) is of growing clinical and research interest, but studies
+disagree on how much is normal, which index to use, whether it is
+reliable, how it relates to the battery mean, and how norming affects
+it. These disagreements persist in part because dispersion lacks a
+baseline.
+:::
+
+::: {custom-style="No Indent"}
+**Method:** We make explicit the statistical model implicit in normative
+interpretation (a reference multivariate normal population), extend it
+to the steps that produce scores (floors, ceilings, norming) and to
+assessor choices (tests analyzed, demographic adjustment, diagnostic
+rules), derive exact results, and re-examine published findings.
+:::
+
+::: {custom-style="No Indent"}
+**Results:** On an idealized battery, the intraindividual standard
+deviation has an exact distribution fixed by the battery's
+intercorrelations, is uncorrelated with the battery mean, and has low
+test-retest reliability even when most dispersion is stable. Group
+dispersion grows with the unevenness and the square of the deficit
+profile and survives adjustment for mean performance. The coefficient of
+variation's advantage is the level information it carries. Mismatched
+norms, demographic adjustment, and diagnostic rules all change
+dispersion, the last by amounts comparable to published MCI differences.
+:::
+
+::: {custom-style="No Indent"}
+**Conclusions:** Dispersion should be judged against battery-specific
+percentiles and reported with the battery mean, the tests analyzed, and
+the rules defining groups.
+:::
+
+::: {custom-style="No Indent"}
+*Keywords*: intraindividual variability, dispersion, multivariate normal
+distribution, normative data, reliability, diagnostic criteria
+:::
+
+::: {custom-style="Page Break Before"}
+**What Should Cognitive Dispersion Look Like? Expectations, Artifacts,
+and Published Findings Under a Multivariate Normal Model**
+:::
+
+Neuropsychological evaluations produce a large volume of data that
+clinicians must review and ultimately summarize. While some of these
+data points may be interpretatively meaningful on their own, it is more
+often the case that groups of scores must be considered together to
+achieve a reasonable signal-to-noise ratio. The multivariate base rates
+literature, for example, provides good reason to caution against
+overinterpreting isolated low scores on a long battery [@binder2009err;
+@brooks2010comparing]. How testing data can be analyzed systematically
+while balancing true and false positive rates of impairment has
+generated a variety of heuristics and algorithms [@devlin2022diagnosing;
+@eliassen2020predictive; @meyers2023objective], and in parallel, the
+field has continued to refine statistical methods and metrics to aid the
+interpretation of test scores [@kiselica2024advances].
+
+Before adding to this growing discussion, it is worth reflecting on
+what, at the simplest level, the typical clinical summary of a battery
+is. At the risk of oversimplifying, there seem to be three primary
+dimensions along which test scores are reduced to more interpretable
+summaries of cognitive functioning: *level*, *pattern*, and *spread*.
+Level captures the standing of an individual's results against some
+reference, which in most cases is a normative population. Two
+aggregating methods typically guide the interpretation of level. A
+composite score collapses two or more tests into a single, more stable
+indicator of the abilities its tests measure. Multivariate base rates,
+on the other hand, leave the individual test scores untouched but define
+how many scores can fall below some threshold before the clinician
+should suspect that reduced cognitive functioning is driving the
+results.
+
+Pattern has been the diagnostic mainstay of neuropsychology since its
+inception, tracing its methodological roots to single and double
+dissociation studies [@fama2014methods]. Training materials for
+neuropsychologists regularly describe the testing patterns common to
+different clinical conditions [@brown2023apa; @parsons2024clinical;
+@stucky2013clinical]. Methods for pattern analysis typically reduce data
+by shifting interpretation from two separate scores to the discrepancy
+between them.
+
+Spread, by contrast, has received much less consistent attention. Part
+of this neglect comes from the variety of words used for the idea that
+scores cluster together but naturally vary from one another: scatter,
+range, dispersion, inconsistency, and so on. In the last decade,
+however, research has increasingly gathered these methods under the
+common banner of intraindividual variability (IIV), and this convergence
+has led to IIV being recognized as an emerging interpretative approach
+[@kiselica2024advances] and to a special issue of *The Clinical
+Neuropsychologist* dedicated to it [@desruisseaux2026editorial]. If
+level conveys an individual's absolute performance and pattern their
+relative performance, what then does spread summarize? Pedantically, the
+answer is simple: spread is the typical discrepancy between the tests
+and some level against which they are compared. Spread summarizes how
+much all of the scores differ in total, whereas pattern analysis makes
+targeted discrepancy comparisons within that overall spread.
+
+While the quantitative meaning of spread is easy to derive from the
+familiar standard deviation, its clinical meaning has been harder to
+resolve. Cognitively normal individuals produce spread
+[@schretlen2003examining], so clinicians need some indication of when
+dispersion exceeds normal expectations, and that threshold likely
+depends on age, since dispersion is greater at older ages
+[@hilborn2009intraindividual]. As with level, the tools to inform these
+decisions are emerging, including demographically adjusted norms
+[@kiselica2024norms] and dispersion base rates
+[@freilich2026dispersion]. Beyond discriminating normal from abnormal
+spread, routine interpretation of dispersion assumes that it adds
+information to level and pattern. Meta-analytic evidence indicates that
+dispersion is elevated in mild cognitive impairment (MCI; Hedges' *g* =
+0.47) and more so in Alzheimer's disease dementia [*g* = 1.16,
+@aita2025cognitive], it predicts incident dementia [@holtzer2008within],
+and it is selectively associated with Alzheimer's disease biomarkers in
+cognitively impaired individuals [@lin2026linking]. At the same time,
+elevated variability has been associated with
+attention-deficit/hyperactivity disorder [@kofler2013reaction],
+cognitive fluctuations in Lewy body disease [@webber2022dispersion], and
+performance validity [@leese2026examining;
+@webber2024neuropsychological], which raises questions about the
+specificity and appropriate interpretation of abnormal spread. It is
+with this momentum, and these ambiguities, in mind that the article
+turns to IIV.
+
+# Unresolved Questions about IIV
+
+@delbene2026cognitive provided a valuable contribution to the IIV
+literature by critically evaluating the published findings, recommending
+directions for research and practice, and outlining methodological
+considerations that remain unknown. Readers unfamiliar with this work
+are encouraged to review it for its scoping of the literature. While the
+framework that I propose speaks to much of what Del Bene and colleagues
+highlight, five specific unresolved questions motivate the need for a
+formal statistical model of IIV.
+
+## Question 1: How Much Dispersion is Normal?
+
+@delbene2026cognitive identify the question of what constitutes "normal
+IIV" as one of the most significant barriers to use, since clinicians
+are left wondering whether variability in a patient's scores reflects
+ordinary differences across abilities or the uneven effects of a
+disease. Among the earliest demonstrations of this uncertainty was the
+finding that healthy people are quite variable: more than half of the
+healthy adults examined by @schretlen2003examining had a difference of
+at least three standard deviations between their lowest and highest of
+32 scores. The field has since started to quantify normal variability
+with demographically adjusted dispersion norms [@kiselica2024norms] and
+base rates of dispersion on co-normed batteries
+[@freilich2026dispersion].
+
+These tools are a meaningful advance, but they necessarily describe the
+battery and normative sample from which they were derived. Clinicians
+administer many different batteries, draw scores from different
+normative sources, and may add or remove tests during the evaluation,
+which limits the translational utility of methods tied to fixed
+batteries. In practice, this has led to interpreting spread through an
+index alone. In their illustrative case, for example,
+@kiselica2024advances describe a profile as highly variable on the basis
+of a coefficient of variation (CoV) of 0.22, an interpretation I examine
+more closely later. A related open question posed by
+@delbene2026cognitive is whether normed IIV scores can be interpreted in
+the same manner as normed level scores.
+
+## Question 2: Which Index Should be Used?
+
+There is no consensus on which IIV index should be preferred, and this
+inconsistency has been a barrier to the methodology
+[@delbene2026cognitive]. The two dominant indices are the
+intraindividual standard deviation (ISD), which is the standard
+deviation of a person's normed scores across the tests administered, and
+the CoV, which is the ratio of the ISD to the person's mean score and is
+meant to express spread relative to level. Empirical comparisons of the
+two have been mixed. In an outpatient sample, the CoV separated
+diagnostic groups considerably better than the ISD [*η*^2^ = .31 versus
+.08, @leese2026examining], and the CoV was also favored in a recent
+geriatric normative project [@freilich2026dispersion].
+@nguyen2026refining, however, found that modeling the ISD jointly with
+mean performance outperformed the CoV in predicting entorhinal thickness
+and that the CoV obscured interactions between the mean and dispersion.
+
+The usual rationale for the CoV is that it "accounts for" the mean level
+of performance on the assumption that scatter varies at higher or lower
+abilities [@delbene2026cognitive]. Whether this assumption holds, and
+what exactly is added or removed by dividing by the mean, has not been
+established. Even less often discussed is that the CoV of a profile
+depends on the (usually) arbitrary zero point of the score metric from
+which it is computed, a property I return to later.
+
+## Question 3: Is Dispersion Reliable Enough to Interpret?
+
+The stability of dispersion across retesting has received limited study
+[@delbene2026cognitive], and the few studies that exist do not agree. In
+over 2,000 cognitively unimpaired participants in the National
+Alzheimer's Coordinating Center (NACC) data repository, the test-retest
+reliability of dispersion over roughly 14 months was .41, compared with
+.82 for the global composite [@compton2026reliability]. Reliability was
+similarly poor over just 1 to 2 weeks on the National Institutes of
+Health (NIH) Toolbox, with intraclass correlations of .33 to .49 for the
+ISD [@karr2026nihtoolbox]. In contrast, @desruisseaux2025examining found
+that across-domain dispersion was fairly stable over approximately 18
+months (*r* = .69) among participants with MCI. How to interpret these
+reliabilities is unclear. @delbene2026cognitive suggest that high
+reliability might be expected in cognitively healthy populations because
+their scores fall within a more restricted range, but the findings above
+suggest that the opposite may be true. If low reliability means that
+dispersion is mostly measurement error, then elevated dispersion in
+clinical groups is hard to explain; if it does not, then the field
+currently lacks a way of anticipating what reliability dispersion should
+have.
+
+## Question 4: Is Dispersion Uniquely Separable from Level?
+
+A repeated concern in IIV research is the extent to which spread and
+overall level are entwined. @delbene2026cognitive draw specific
+attention to the dependence of the ISD (and thus also the CoV) on the
+overall test battery mean (OTBM), which in their view calls for caution
+in using the OTBM as a covariate. Empirically, spread and level do not
+appear independent. @schretlen2003examining found that the maximum
+discrepancy between scores correlated *r* = −.51 with mean performance,
+so even a spread index that does not use the OTBM is not separate from
+level. Across levels of severity, battery-wide dispersion rises at mild
+impairment and then falls with worsening dementia [@reckess2014within].
+When severity is limited to mild Alzheimer's dementia, dispersion rises
+in parallel with severity [@marsault2026cognitive], and when subjective
+cognitive impairment is included, those in this preclinical stage show
+lower dispersion in their memory scores than those with amnestic MCI or
+Alzheimer's disease [@grewal2023intraindividual].
+
+Separate from whether spread and level can be disentangled is whether
+what survives the disentangling is useful. @delbene2026cognitive state
+that a central need for IIV is to show incremental value beyond level.
+Looking at IIV as a marker of cognitive fluctuations,
+@webber2022dispersion found that dispersion survived adjustment for a
+screening score but not for the OTBM. Adding dispersion to delayed
+recall did not improve the identification of amnestic MCI
+[@marsault2026cognitive], and the majority of variance in response-time
+inconsistency is shared with mean response time
+[@desruisseaux2026specific]. Each of these findings raises the concern
+that dispersion is largely redundant with level, but, as the previous
+question suggests, they may equally raise the question of whether the
+adjustments used to test incremental value are themselves the problem.
+
+## Question 5: Do Testing and Scoring Decisions Change Dispersion?
+
+The final question concerns choices made before a spread index is ever
+calculated. @delbene2026cognitive list several decisions whose
+consequences for IIV are unclear: the number of tests, which tests and
+scores are used, how many scores come from a single test, whether raw or
+normed scores are used, and whether the source of the norms matters.
+There are already indications that these decisions change findings.
+Dispersion computed from unadjusted rather than demographically adjusted
+scores seemingly weakens its association with cognitive impairment
+[@delbene2025social]. Age-adjusted standard scores versus
+demographically adjusted *T*-scores produce different reliabilities of
+dispersion [@karr2026nihtoolbox], and on the Spanish-language NIH
+Toolbox, dispersion was substantially higher for demographically
+adjusted than for age-adjusted scores [@karr2026spanish]. The number of
+tests, on the other hand, did not moderate group differences in the
+meta-analysis by @aita2025cognitive.
+
+## Why These Questions Remain Unresolved
+
+Each of the findings above has received its own explanation in the
+literature. Low reliability is attributed to measurement error. The
+CoV's success is tied to its removal of a confound with level. Elevated
+dispersion that survives adjustment for level is taken to indicate a
+separate construct. Falling dispersion at greater severity is ascribed
+to floor effects. Each explanation is plausible on its own, but none has
+been tested against an alternative that predicts the same result. Such a
+test requires a way of stating how much dispersion a given battery
+should produce when nothing beyond correlated abilities, measurement
+error, and standard scoring is at work. That is, there is no existing
+*baseline* against which empirical findings can be compared, and with
+one, researchers and clinicians could judge observed dispersion directly
+against what the battery produces by construction.
+
+The field has resolved part of this problem before. Low scores among
+healthy adults are a consequence of spread, and the frequency with which
+they occur is an indirect answer to the question of how much spread is
+"normal." By framing the battery as a simple statistical model,
+simulation [@binder2009err] and formal expectation methods
+[@crawford2007lowscores] provided baseline references for clinicians,
+and even though the model was simple, its base rates agree well with
+those observed in real data [@brooks2010comparing]. These applications,
+however, have been circumscribed to one aspect of the problem. Indeed,
+multivariate base rates are listed as a separate interpretative method
+from IIV in the review by @kiselica2024advances, even though both
+quantify outcomes of the same model. In fact, nearly all of the
+interpretative methods in clinical neuropsychology can be derived from a
+single statistical model, which means that the model can serve not only
+as a baseline but also as a guide to which methods provide the most
+informative summaries of the results.
+
+## Aim and Plan of the Article
+
+The aim of this article is an explicit statistical framework, built from
+assumptions already common in neuropsychology, that defines the expected
+behavior and interpretation of IIV metrics. The core model is not itself
+new: clinicians already use it when they read a percentile from the
+normal curve or consider multivariate base rates of low scores. I make
+that model explicit, extend it backward to the processes that produce
+normed scores and forward to the choices clinicians and researchers make
+in analyzing them, and then ask what it implies about dispersion.
+
+I proceed in steps so that the logic can be followed regardless of one's
+statistical background. Statistical foundations are collected in
+Appendix A and proofs of the results in Appendix B. I encourage readers
+with strong methodological backgrounds to read the clinical examples
+that motivate each derivation, and readers less familiar with statistics
+to read the mathematical details, which are always paired with an
+applied problem. The first section recasts the neuropsychological
+evaluation as an inferential statistics problem. A brief second section,
+with Figure 2, traces how unobserved cognitive abilities become the test
+scores on which dispersion is computed. Four sections then work through
+dispersion on an idealized battery, in clinical groups, under realistic
+scoring, and under the assessor's choices. Finally, I return to the five
+questions, reread the published findings in light of the results, and
+close with recommendations for practice and research.
+
+# The Neuropsychological Evaluation as a Statistical Model
+
+Framing the clinical work of the neuropsychologist as a statistical
+model may initially seem counterintuitive, but at the core of
+interpretation is an inference problem: given how (ab)normal a person's
+results are, which population is that person most likely a member of?
+This section translates each step of that inference into a statistical
+specification, keeping the mathematics to what the later results
+require. Notation and derivations that support this section are
+collected in Appendix A.
+
+## Locating a Person in a Reference Population: Normed Scores
+
+Consider a 74-year-old woman referred for evaluation of memory concerns.
+Using norms for her age and sex, her delayed story memory raw score
+converts to a *T*-score of 24, and the report states that her delayed
+recall is below the 1st percentile, in the exceptionally low range
+[@guilmette2020american]. This interpretation makes at least three
+claims. The first is that a meaningful *reference population* exists,
+which normative samples assume to be a "healthy" population of peers.
+The second is that delayed recall in this population follows a
+distribution general enough to be described beyond the particular
+normative sample. The third is the distribution itself, which in
+neuropsychology is almost always the normal distribution, fully
+described by a mean, *μ*, and a variance, *σ*^2^. Together, these claims
+define a statistical model in which the patient's standing is the
+familiar *z*-score, $$
+z = \frac{x - \mu}{\sigma},
+$$ {#eq-z} and every standardized metric is a linear transformation of
+it (here, *T* = 50 + 10*z*).
+
+I work on the *z* metric because it simplifies the arithmetic, but I
+convert results to *T*-scores for clinical translation. The percentile
+is $100 \times \Phi(z)$, where $\Phi$ is the cumulative distribution
+function of the standard normal distribution. Because $\Phi(z)$ is also
+the one-tailed *p*-value for the null hypothesis that the score came
+from the normative population, a percentile can be read as the *p*-value
+of a one-sample *z*-test (Appendix A). Methods that also account for the
+normative parameters being estimated from a sample are already available
+for neuropsychological single-case inference [@crawford2007bayesian].
+
+## Interpreting a Battery: A Joint Multivariate Model
+
+A battery rapidly produces many scores that must be interpreted
+together. A clinician may want to know whether the overall level of
+performance is low, whether the patient has more low scores than healthy
+people usually have, whether memory is lower than language by more than
+is usual, and whether the profile is more uneven than is usual. Each
+answer depends on how scores relate *together* in the reference
+population, and the additional information needed to describe them
+jointly is familiar to clinicians: their correlation. A useful property
+of jointly normal scores is that sums and differences of them are also
+normally distributed. For two normed scores that correlate *r*, the
+difference and the average are distributed as $$
+Z_{i} - Z_{j} \sim N\left( 0,\ 2(1 - r) \right)
+$$ {#eq-diff} and $$
+\frac{Z_{i} + Z_{j}}{2} \sim N\left( 0,\ \frac{1 + r}{2} \right).
+$$ {#eq-avg}
+
+Even these two results carry clinical insight. If two tests correlate at
+*r* = .80, @eq-diff gives a standard deviation of their difference of
+$\sqrt{0.40} \approx `r fmt(sd_diff(.80))`$, or
+`r fmt(10*sd_diff(.80), 1)` *T*-points, so a 10*T* difference in either
+direction occurs in about `r fmt(100*p_absdiff(10, .80), 0)`% of the
+reference population; if they correlate at *r* = .30, the same
+difference occurs in about `r fmt(100*p_absdiff(10, .30), 0)`%.
+Returning to our patient, suppose that her delayed list recall is 36*T*.
+Her average delayed memory performance is 30*T*, and if the two scores
+correlate at *r* = .70, @eq-avg places this average at about the
+`r ord(pct_avg(24, 36, .70))` percentile. If we instead average her list
+learning trials (52*T*) with her delayed list recall (36*T*), the
+composite is 44*T* and falls at the `r ord(pct_avg(52, 36, .70))`
+percentile.
+
+Two clinical insights follow. The first is that a statistically valid
+composite is not necessarily a meaningful one: a clinician would
+recognize the gap between average list learning and below-average recall
+of that list as a potentially meaningful dissociation, and averaging the
+two removes exactly that information. The second is a caution against
+reading familiar metrics without considering their distribution. The
+variance of an average of two scores is not 1 but (1 + *r*)/2, so the
+same average becomes more extreme the less correlated its parts are, and
+a 44*T* composite is not interpreted like a single score of 44*T*. Table
+1 gives the percentiles of averaged *T*-scores under different
+correlations.
+
+The same logic extends to any number of scores through the *multivariate
+normal* (MVN) distribution, of which the univariate and bivariate
+normals are special cases. In its standard form, $$
+\mathbf{Z} \sim N_{p}\left( \mathbf{0},\ \mathbf{R} \right),
+$$ {#eq-mvn} where *p* is the number of scores, the bold **0** is a
+vector of zero means, and **R** is the correlation matrix (bold type
+indicates vectors and matrices throughout). Treating a battery as a draw
+from @eq-mvn is not new. It underlies the base rates of low scores
+computed from publishers' summary statistics [@crawford2007lowscores;
+@crawford2012wais; @crawford2012rbans; @crawford2011dkefs] and the
+classic multivariate base rate simulations and the empirical studies
+that followed them [@binder2009err; @brooks2010comparing;
+@kiselica2020using; @romero2022multivariate].
+
+## Summaries of a Profile: Revisiting Level, Pattern, and Spread
+
+Table 2 gives nine scores for our running patient, whose *profile* is
+the vector $\mathbf{z} = (z_{1},\ \ldots,\ z_{p})$. Profile summaries
+convert this list into single, interpretable values, and the triad of
+level, pattern, and spread is the natural place to start. Each answers a
+different question about the same profile: level asks how well the
+person performed overall, pattern asks which scores differ from which,
+and spread asks how uneven the scores are without regard to which tests
+are high or low. Because all three are computed from the same vector,
+the relationships among them are fixed by its geometry, which the
+section on level versus shape makes explicit.
+
+### Level
+
+The most familiar summary of level is the OTBM, the simple mean of the
+normed scores. The patient's OTBM is $\bar{z}$ = `r fmt(zbar)`, or
+`r fmt(50 + 10*zbar)` on the *T* metric. Read as though it were a single
+score, her OTBM falls at the `r ord(100*pnorm(zbar))` percentile, at the
+boundary between low average and average. As @eq-avg showed for two
+scores, however, an average of correlated scores is not distributed like
+a single score, and I return to her OTBM's actual percentile with the
+first result below.
+
+### Pattern
+
+Pattern lies in the differences between particular tests. A clinician
+will likely see an obvious pattern in her verbal memory: immediate
+recall of a story is average (50*T*), while delayed recall of the same
+story is exceptionally low (24*T*), a 26-point discrepancy, and list
+learning shows the same direction with smaller magnitude (52*T* to
+36*T*). A second, smaller pattern appears in language, where
+confrontation naming (37*T*) and category fluency (39*T*) are both lower
+than letter fluency (50*T*). If immediate and delayed story recall
+correlate at *r* = .80, @eq-diff makes her 26*T* difference a *z* of
+`r fmt(2.6/sqrt(0.4))` rather than the 2.6 implied by the *T*-score
+standard deviation of ten. In this hypothetical case, the pattern is the
+most informative summary so far, and it is clinically meaningful because
+it converges with smaller patterns that classically co-occur in
+Alzheimer's disease.
+
+### Spread
+
+Most indices of spread summarize how far scores lie from one another
+rather than which tests are high or low. The basic index is the
+*within-person variance*, $$
+s^{2} = \frac{1}{p - 1}\sum_{j = 1}^{p}\left( z_{j} - \bar{z} \right)^{2},
+$$ {#eq-s2} whose square root is the ISD. I use the *p* − 1 divisor of
+the ordinary sample variance throughout; the *p* divisor is also used in
+IIV research [@delbene2026cognitive], and the choice changes the size of
+the ISD but not any percentile. Table 2 works through the arithmetic for
+the patient, whose ISD is `r fmt(10*isd)` *T*-points (*s*^2^ =
+`r fmt(s2, 3)`). Nearly half of her sum of squared deviations
+(`r fmt(100*dev[7]^2)` of `r fmt(100*sum(dev^2))` *T*^2^) comes from the
+delayed story score alone, so her ISD is large mostly because of the one
+pattern a clinician has already noticed: spread and pattern are not
+independent sources of information. The two other common indices are the
+*maximum discrepancy* (MD), the difference between the highest and
+lowest scores (28*T*), and the CoV, which divides the ISD by the mean
+score (`r fmt(10*isd)`/`r fmt(50+10*zbar)` = `r fmt(isd/(5+zbar), 3)`).
+
+**Caveats and Limitations of the CoV.** Unitless does not mean
+universal. Table 3 gives five identical scores on four metrics,
+differing only in a linear transformation, yet the CoV differs across
+them. This dependence on scale is a well-known limitation of the
+statistic [@kvalseth2017coefficient]: the CoV is the same across scales
+only when the data have a true zero. Its sensitivity to the mean, the
+very reason it has been proposed over the ISD, is also one of its most
+widely recognized weaknesses [@kvalseth2017coefficient], and near a mean
+of zero, as on the *z* metric in Table 3, it becomes unstable. The key
+consequence is that a person's rank on the CoV can change with nothing
+more than the metric used, so CoV percentiles have no stable meaning.
+The OTBM and ISD, by contrast, preserve every person's rank across
+metrics.
+
+**Spread as the Average Discrepancy.** The within-person variance can be
+rewritten as $$
+s^{2} = \frac{1}{p(p - 1)}\sum_{j < k}\left( z_{j} - z_{k} \right)^{2},
+$$ {#eq-pairwise} which is half the average squared difference between
+any two tests (Appendix B). Every pairwise discrepancy that could be
+examined through pattern analysis therefore contributes to the
+within-person variance. Pattern identifies *which* scores differ, while
+spread summarizes *how much* the scores differ in total, and spread is
+blind to the direction of a discrepancy: a profile with low memory and
+high naming has the same spread as its mirror image.
+
+## Level Versus Shape
+
+Level, pattern, and spread share a simple geometry that informs much of
+what follows (Figure 1; Appendix A). With two scores plotted as a point
+in the plane, flat profiles fall on the diagonal, level is where a
+profile sits along that diagonal, and spread is the perpendicular
+distance from it. The same holds for any number of scores: every profile
+separates into a flat part and a shape part, $$
+\mathbf{z} = \underbrace{\left( \bar{z},\ \ldots,\ \bar{z} \right)}_{\text{level}} + \underbrace{\left( z_{1} - \bar{z},\ \ldots,\ z_{p} - \bar{z} \right)}_{\text{shape}},
+$$ {#eq-decomp} and because the two parts are perpendicular, their
+squared lengths add, $$
+\sum_{j = 1}^{p}z_{j}^{2} = p\,\bar{z}^{2} + (p - 1)\,s^{2}.
+$$ {#eq-ss} Although the OTBM is used to calculate the ISD, the two
+describe perpendicular parts of the profile, which already undercuts the
+rationale commonly given for the CoV. @eq-ss also says why the patient's
+profile is abnormal. Its squared distance from the average person is
+`r fmt(sum(z^2))`, with `r fmt(9*zbar^2)` contributed by level and
+`r fmt(8*s2)` by spread, so nearly two thirds
+(`r fmt(100*8*s2/sum(z^2), 1)`%) of its distance comes from unevenness.
+Her profile differs from the average person's more because it is uneven
+than because it is low, which a clinician would have concluded
+intuitively and which we can now state exactly.
+
+The geometry also shows what can change spread. An effect that shifts
+every score by the same amount, such as a general ability or a global
+decline, moves a profile along the diagonal and changes only level.
+Spread can therefore change only through what is unique to the scores:
+differences in how strongly tests reflect narrower abilities,
+measurement error that is specific to each test, and focal deficits such
+as the patient's drop in delayed story recall. This is easiest to see
+when all scores intercorrelate equally at *ρ*, so that each can be
+written as a shared part plus an independent, test-specific part, $$
+Z_{j} = \sqrt{\rho}\, G + \sqrt{1 - \rho}\, E_{j}.
+$$ {#eq-equi} Subtracting the person's mean removes *G* entirely, so the
+within-person variance is (1 − *ρ*) times the within-person variance of
+the independent parts *E~j~*, a fact that yields the exact distribution
+of dispersion in Result 1.
+
+## Formalizing Dispersion From the Joint Model
+
+Combining @eq-pairwise with @eq-diff gives the dispersion expected on
+any battery. Each pairwise difference has expected square 2(1 − *r~jk~*)
+in the reference population, so averaging over pairs gives $$
+E(s^{2}) = 1 - \bar{r},
+$$ {#eq-es2} where *E*(...) denotes the average over the whole
+population and $\bar{r}$ is the battery's average intercorrelation (the
+mean of the off-diagonal entries of **R**). The expected ISD is
+therefore approximately $\sqrt{1 - \bar{r}}$, which means that no
+normative study is needed to know the typical dispersion of the
+reference population on a given battery: it is fixed by the battery's
+own correlations.
+
+The same argument extends to any population, such as a clinical group
+whose tests have means **μ** and covariance matrix **Σ**. In that case
+the expected squared discrepancy between two tests is the sum of their
+variances, minus twice their covariance, plus the squared difference
+between their means (Appendix A). Every influence on dispersion must
+therefore act through one of three channels: the *variances* of the
+scores, the *correlations* between them, and the *differences between
+their means*. Averaging over pairs gives the general identity $$
+E(s^{2}) = \frac{\mathrm{tr}(\mathbf{C\Sigma}) + \boldsymbol{\mu}^{\top}\mathbf{C}\boldsymbol{\mu}}{p - 1},
+$$ {#eq-es2gen} where **C** is the matrix that subtracts each person's
+mean from their scores (Appendix A). The first term is the spread of
+individuals around the population's mean profile, and the second is the
+unevenness of that mean profile. @eq-es2gen requires no assumption of
+normality, only that the variances exist (Appendix B), and it is the
+identity from which most of the results below follow.
+
+## The Idealized Battery
+
+We can now assemble the reference standard used in the rest of the
+article. I call a battery an *idealized* battery when its normed scores
+follow @eq-mvn in the population the norms describe. Three interpretive
+assumptions follow: the norms are correct for the population, so every
+score has mean zero and standard deviation one; every score is normally
+distributed, so percentiles from the normal curve are exact; and **R**
+fully describes how scores vary together. The idealized battery is not a
+claim that real batteries behave this way. It plays the same role as the
+normal curve when a single score is converted to a percentile, and its
+value is that its predictions are exact, so a departure from them in
+real data is direct evidence that something about the tests, the norms,
+or the people tested is at work.
+
+The evaluation usually ends in a decision, and the model gives that
+decision a precise form. Whether a profile is more consistent with a
+healthy population or with a condition such as MCI is a comparison of
+two joint distributions, and the evidence a profile provides is the
+ratio of its probability under each, the *likelihood ratio*. Every index
+used to simplify a profile, whether a composite, a count of low scores,
+or a dispersion index, is a summary of that evidence, and no summary can
+separate two populations better, in terms of the area under the receiver
+operating characteristic curve (AUC), than the likelihood ratio of the
+full profile (Appendix B). The question for dispersion is therefore how
+much of the profile's evidence it keeps and whether it keeps anything
+other indices miss, which I answer in the section on clinical groups.
+
+# Where Scores Come From
+
+A dispersion index is computed on numbers that have passed through a
+chain of steps, from the person's abilities to the summary the assessor
+chooses, and each step can change dispersion through one or more of the
+three channels of @eq-es2gen. Figure 2 traces this chain. The first
+three steps are produced by the person and the test: a small number of
+correlated broad abilities [@agelinkvanrentergem2020factor;
+@gaynor2025measurement; @gross2020measurement; @jewsbury2017cattell;
+@jones2024factor; @kamalyan2026factor], whose loadings set **R**,
+measurement error that adds to the part of each score that does not
+cancel out of dispersion, and raw scoring rules whose floors, ceilings,
+and timing can make scores skewed. The next three are produced by
+scoring: the norming procedure, the rounding and bounding of the
+reporting metric, and the harmonization of scores from different
+normative sources. The last three are choices made by the assessor,
+whether a clinician or a researcher: which tests and scores to analyze,
+which summary of the profile to compute, and which impairment standard
+or decision rule defines a clinical group. These assessor choices are
+"degrees of freedom" in the sense that different and equally defensible
+choices can produce different numbers from the same performance. They
+are not errors of clinical judgment, and the value of the model is that,
+because each choice acts on the joint distribution of the scores, its
+effect can be derived rather than guessed.
+
+The idealized battery is the special case in which the first steps are
+ideal: abilities and errors are multivariate normal, each raw score is a
+straight-line function of performance, the norms are correct for the
+population, and there is no rounding, bounding, or harmonization. Any
+dispersion on such a battery is therefore produced by the battery's
+correlations and reliabilities alone, which makes it the baseline
+against which each departure in Figure 2 can be measured. The next two
+sections derive dispersion on the idealized battery and in clinical
+groups, and the two after that quantify the departures produced by the
+scoring steps and the assessor's choices.
+
+# What Dispersion "Should" Be: Lessons from the Idealized Battery
+
+On an idealized battery, the whole distribution of dispersion, its
+relationship to level, and its attainable test-retest reliability are
+fixed by the battery's correlations and reliabilities. Three results
+show how. Each answers a question a clinician may reasonably ask about a
+patient's dispersion, and each changes a common reading of dispersion in
+the literature. Proofs are in Appendix B; the published findings each
+result bears on are taken up when I return to the five questions.
+
+## Result 1: Normal Dispersion Has an Exact Distribution for Any Battery
+
+The first question a clinician is likely to ask is simply how unusual a
+patient's spread is among healthy peers who completed the same battery.
+We can start with the simplest case, in which all scores correlate
+equally at *ρ*. By @eq-equi, a person's deviations from their own mean
+are then $\sqrt{1 - \rho}$ times the deviations of *p* independent
+standard normal values from their own mean. The variance of *p*
+independent standard normal values has a distribution familiar from
+introductory statistics, where it underlies every confidence interval
+for a variance: *p* − 1 times that variance follows the *chi-square
+distribution* with *p* − 1 degrees of freedom. Rescaling by 1 − *ρ*
+gives the distribution of dispersion on an idealized battery, $$
+\frac{(p - 1)\, s^{2}}{1 - \rho} \sim \chi_{p - 1}^{2}.
+$$ {#eq-chisq} The exact percentile of any observed ISD is obtained by
+computing the left-hand side of @eq-chisq and reading its percentile
+from the chi-square distribution (Appendix C gives the single line of R
+code).
+
+For the patient in Table 2, *p* = 9 and *s*^2^ = `r fmt(s2, 3)`. If her
+tests all intercorrelate at *ρ* = .35, the left-hand side is 8 ×
+`r fmt(s2, 3)`/0.65 = `r fmt(8*s2/0.65)`, which falls at the
+`r ord(pct_isd(.35))` percentile of the chi-square distribution with 8
+degrees of freedom. With a weaker intercorrelation of *ρ* = .25, the
+same profile falls at the `r ord(pct_isd(.25))` percentile, and with a
+stronger one of *ρ* = .45, at the `r ord(pct_isd(.45))`. This makes
+intuitive clinical sense: when scores are highly correlated, healthy
+people should produce smaller discrepancies among them. A large
+discrepancy between two confrontation naming tests would be much more
+surprising to a clinician than a similar difference between a naming
+test and a trail making test.
+
+The same model also characterizes her 28-point range between best and
+worst scores. With equal means, variances, and intercorrelations, the
+range of the scores has a known distribution (that of Tukey's
+studentized range with infinite degrees of freedom, rescaled by
+$\sqrt{1 - \rho}$). Her maximum discrepancy of 2.8 *z*-units falls at
+the `r ord(pct_md(.35))` percentile when *ρ* = .35, and at the
+`r ord(pct_md(.25))` or `r ord(pct_md(.45))` percentiles when *ρ* = .25
+or .45. Her spread is higher than that of most healthy people, but it is
+not unusual unless her tests happen to be strongly intercorrelated.
+
+Her level is not unusual either, although it is lower than a
+single-score reading suggests. A battery mean is less variable than a
+single score because the tests' unique parts partly cancel when
+averaged, which is the same effect Table 1 showed for two scores. The
+variance of the mean of *p* scores generalizes the (1 + *r*)/2 of
+@eq-avg to $[1 + (p - 1)\bar{r}]/p$, which is `r fmt(gbar, 3)` for nine
+tests intercorrelated at .35. Dividing her OTBM of `r fmt(zbar)` by
+$\sqrt{`r fmt(gbar, 3)`}$ gives a standardized composite of
+`r fmt(zbar/sqrt(gbar))`, at the `r ord(100*pnorm(zbar/sqrt(gbar)))`
+percentile, rather than the `r ord(100*pnorm(zbar))` percentile that a
+single score of `r fmt(zbar)` would carry. Taken together, her level is
+low average, her spread is above average but within normal limits, and
+her pattern, a 26-point drop between immediate and delayed recall of the
+same story, would occur in about `r fmt(1e5*pnorm(-2.6/sqrt(0.4)), 0)`
+of every 100,000 healthy people. A clinician would not hesitate to call
+this profile abnormal, yet neither the OTBM nor the ISD would have
+flagged it.
+
+### Extending Beyond Equal Correlations
+
+When correlations differ across pairs of tests, the shape part of a
+profile still splits into *p* − 1 independent normal pieces, but they
+are no longer of equal size. The general result is $$
+(p - 1)\, s^{2} \overset{d}{=} \sum_{i = 1}^{p - 1}\lambda_{i}\,\chi_{1,i}^{2},
+$$ {#eq-weighted} where $\overset{d}{=}$ is read as "has the same
+distribution as," each $\chi_{1,i}^{2}$ is the square of an independent
+standard normal variable, and the weights *λ~i~*, the nonzero
+eigenvalues of the matrix product **CR**, are the variances of the
+independent pieces. The weights sum to (*p* − 1)(1 − $\bar{r}$), so
+@eq-es2 still holds, and when all correlations are equal, every *λ~i~*
+equals 1 − *ρ* and @eq-weighted reduces to @eq-chisq. For a general
+battery, the percentile is computed numerically [@imhof1961computing]
+with freely available software (Appendix C).
+
+To see why the correlation structure matters, suppose the patient's nine
+tests intercorrelate in a more realistic pattern: immediate and delayed
+story recall at .80, the two list scores at .75, story and list scores
+with each other at .40, the two Trail Making parts at .50, letter and
+category fluency at .50, naming and category fluency at .45, and every
+other pair at .30. These values are illustrative, and their mean is .35.
+Her ISD now falls at the `r ord(pct_struct)` percentile, almost exactly
+what equal correlations gave. The independent pieces, however, are now
+very unequal. The largest (*λ* = `r fmt(lam[1])`) is the contrast
+between the four memory scores and the other five, since memory scores
+rise and fall together. The two smallest (*λ* = `r fmt(lam[8])` and
+`r fmt(lam[7])`) are the differences between immediate and delayed
+recall of the story and of the list, because those scores rarely part
+company in healthy people.
+
+Three practical consequences follow. First, a fixed ISD cutoff means
+different things on different batteries. Table 4 gives exact ISD
+percentiles for batteries of 6, 10, and 16 equally correlated tests. A
+typical (median) healthy ISD is `r fmt(isd_typical_range[1], 1)` to
+`r fmt(isd_typical_range[2], 1)` *T*-points, while the 95th percentile
+ranges from `r fmt(isd95_range[1], 1)` to `r fmt(isd95_range[2], 1)`
+*T*-points across these nine batteries; an ISD of 10 or more occurs in
+`r fmt(pct10_6_25, 0)`% of healthy people on six tests correlated at .25
+but in only `r fmt(pct10_16_45, 0)`% on sixteen tests correlated at .45.
+Real batteries behave the same way. Table 4 also gives the exact
+distribution for two batteries whose correlation matrices I obtained
+from cognitively normal National Alzheimer's Coordinating Center (NACC)
+participants at their baseline visits (`r nacc$freeze` data freeze; up
+to `r format(nacc$n, big.mark = ",")` participants, with correlations
+computed from pairwise complete observations): 10 demographically
+adjusted scores from the UDS 2 battery and 12 from the UDS 3 battery.
+Their 95th percentiles (`r fmt(nacc$dist2$q[["0.95"]], 1)` and
+`r fmt(nacc$dist3$q[["0.95"]], 1)` *T*-points) lie slightly above those
+of equally correlated batteries with the same average correlations,
+because unequal correlations make the weights in @eq-weighted unequal,
+which lengthens the upper tail. Second, the exact distribution for the
+tests actually given requires only their correlation matrix, so when a
+test is omitted, the remaining tests are referred to their own
+distribution and no score needs to be imputed. Third, **R** is itself
+estimated from a normative sample, so with small normative samples these
+percentiles should be widened using single-case methods that account for
+sample size [@crawford2007bayesian].
+
+### A Correlation-Weighted Alternative
+
+The ISD treats every direction of unevenness alike, but the structured
+example shows that a battery produces some directions of unevenness far
+more often than others. The Mahalanobis distance of a profile from the
+normative mean, already used in multivariate normative comparisons
+[@huizenga2007multivariate], accounts for this, and like the squared
+distance above it splits into a level component and a shape component.
+On an idealized battery the two components are independent, and the
+shape component, which I call *Q*, follows the chi-square distribution
+with *p* − 1 degrees of freedom exactly, for every battery (Appendix B).
+In effect, *Q* is a dispersion index that weights each direction of
+unevenness by how rarely the battery's correlations produce it.
+
+With equal correlations, *Q* is simply the left-hand side of @eq-chisq
+and gives the same `r ord(pct_isd(.35))` percentile for the patient.
+Under the structured correlations, however, *Q* places her at the
+`r fmt(100*pchisq(Q_struct, 8), 1)`th percentile, because her largest
+unevenness lies in exactly the direction the battery produces least
+often, the drop from immediate to delayed story recall. Had her delayed
+story recall been 50*T* like her immediate recall, her *Q* would fall at
+the `r ord(100*pchisq(Q_flat, 8))` percentile. Put another way, the ISD
+asks how uneven a profile is, while *Q* asks how uneven it is relative
+to the unevenness the battery usually produces in that direction, so *Q*
+absorbs part of what a clinician would call pattern.
+
+## Result 2: Dispersion Is Uncorrelated with Level
+
+The second question is whether a patient who scores low overall should
+be expected to show more spread, or less. On an idealized battery, the
+answer comes from a simple symmetry. Take any profile and reflect every
+score through the population mean, replacing each *z~j~* by −*z~j~*. The
+level changes sign (from −0.69 to +0.69 for the patient), while the
+dispersion is unchanged, since every deviation from the person's own
+mean changes sign and its square does not. On an idealized battery the
+population is symmetric around its mean profile, so a profile and its
+reflection are equally probable. For every low-scoring person with a
+given dispersion there is an equally probable high-scoring person with
+the same dispersion, and the correlation between level and dispersion is
+exactly zero.
+
+This argument uses nothing about the battery beyond its symmetry, so it
+holds for every correlation matrix, every summary of level (the OTBM or
+any standardized or weighted composite), and every summary of spread
+that is unchanged by a common shift and by reflection of all scores
+(*s*^2^, the ISD, the MD, *Q*). The CoV is not such a summary, since
+dividing by the mean makes it correlated with level by construction.
+Notably, the fact that the OTBM is used to compute the ISD does not by
+itself create any dependence between them.
+
+Zero correlation is not quite independence, however. When some tests
+correlate more strongly with the rest of the battery than others do,
+expected dispersion depends on level in a symmetric U shape: the tests
+most closely tied to the battery move furthest when overall level is
+extreme in either direction and so pull away from the others (Appendix B
+gives the formula). The size of this effect depends on the battery, and
+it is very small in the structured nine-test example, where expected
+*s*^2^ is `r fmt(u_shape(0), 3)` at an average level and
+`r fmt(u_shape(2), 3)` two standard deviations above or below it. It is
+similarly small on the real batteries of Table 4:
+`r fmt(nacc$ushape["uds2", 1], 3)` and
+`r fmt(nacc$ushape["uds2", 2], 3)` on the UDS 2 battery and
+`r fmt(nacc$ushape["uds3", 1], 3)` and
+`r fmt(nacc$ushape["uds3", 2], 3)` on the UDS 3 battery. When every test
+has the same average correlation with the others, as with equal
+correlations, level and dispersion are fully independent.
+
+The practical consequence is that, in a population normed against itself
+so that its mean profile is flat, a nonzero correlation between level
+and dispersion cannot come from the multivariate normal model. It
+requires an asymmetric departure, such as floors, ceilings, skewed score
+distributions, or an asymmetric mixture of subpopulations, all of which
+were identified in the data generation process. I use this result later
+to read the correlation of −.51 between maximum discrepancy and mean
+performance reported in healthy adults.
+
+## Result 3: The Reliability of Dispersion Is the Square of a Stability
+
+The third question is whether dispersion should have high test-retest
+reliability if most of a person's dispersion reflects stable features of
+their cognition. The answer takes two steps. The first concerns the
+stability of a single deviation. A person's deviation from their own
+mean on one test, $z_{j} - \bar{z}$, is a difference score: the test
+minus the average of all tests. Difference scores are less reliable than
+the scores they are made from because the subtraction removes the shared
+part, which is the most stable part of each score. With equal
+correlations *ρ* and a common reliability *r*, the share of each
+deviation's variance that is stable across occasions is $$
+k = \frac{r - \rho}{1 - \rho},
+$$ {#eq-k} and the remaining share, 1 − *k*, is measurement error. With
+*r* = `r apa_r(rel_r)` and *ρ* = `r apa_r(rel_rho)`, *k* =
+`r apa_r(k_stab, 3)`.
+
+The second step is to square. The within-person variance is built from
+squared deviations, and for two normally distributed quantities with
+means of zero and correlation *k*, the correlation between their squares
+is *k*^2^ (Appendix B). The test-retest correlation of *s*^2^ is
+therefore $$
+\mathrm{Corr}\left( s_{1}^{2},\ s_{2}^{2} \right) = k^{2}.
+$$ {#eq-rel} With *r* = `r apa_r(rel_r)` and *ρ* = `r apa_r(rel_rho)`,
+this is `r apa_r(k_stab, 3)`^2^ = `r apa_r(k_stab^2, 3)`. In other
+words, `r fmt(100*k_stab, 1)`% of normal dispersion is stable, yet its
+test-retest reliability is below .40. Appendix B gives the general
+formula for any correlation matrix and any set of test reliabilities.
+
+Several consequences follow. Under equal correlations and reliabilities,
+the reliability of *s*^2^ is *k*^2^ regardless of battery length: adding
+tests makes each person's dispersion a more precise estimate of their
+own true dispersion, but it does not raise the correlation of dispersion
+across people between occasions. If people also differ in stable ways in
+the shape of their true profiles beyond what the battery's correlations
+produce, with variance *ω*, reliability rises to
+$[(r - \rho + \omega)/(1 - \rho + \omega)]^{2}$, again regardless of
+battery length. @eq-rel can also be inverted, so that an observed
+reliability of dispersion implies a stable share of about its square
+root. Low reliability is therefore what a battery of individually
+reliable tests produces even when most dispersion is stable.
+
+Two cautions apply. The result concerns *s*^2^; for the ISD, simulation
+(with *r* = `r apa_r(rel_r)` and *ρ* = `r apa_r(rel_rho)`) shows that
+the test-retest correlation is lower by `r apa_r(min(sims$rel_gap), 3)`
+to `r apa_r(max(sims$rel_gap), 3)` for batteries of 5 to 16 tests, so
+the square root of a published ISD reliability slightly underestimates
+*k*. And "stable" means stable across occasions, not necessarily
+cognitive, since a normative offset that is the same at both testings is
+stable too (Result 9).
+
+# Dispersion in Clinical Groups
+
+The first three results establish that dispersion on an idealized
+battery has an exact distribution fixed by the battery's correlations,
+that it is uncorrelated with level unless something asymmetric is at
+work, and that its reliability is expected to be low even when most of
+it is stable. These results describe healthy people, but most of the
+published literature compares groups: MCI with cognitively unimpaired
+adults, dementia with MCI, one etiology with another. Three results
+explain why dispersion is higher in clinical groups, why the differences
+are small when deficits are small, why the CoV can appear to outperform
+the ISD, and why dispersion so rarely adds to what the scores themselves
+provide.
+
+## Result 4: A Group's Dispersion Has Two Parts
+
+The clinical question here is why dispersion should be higher in groups
+with MCI or dementia than in healthy groups. The answer is already
+contained in @eq-es2gen, whose two terms I will call the *variance
+term*, tr(**CΣ**)/(*p* − 1), and the *profile term*, **μ**^⊤^**Cμ**/(*p*
+− 1). The variance term is the dispersion that individuals show around
+their own group's mean profile, and in the reference population it
+equals $1 - \bar{r}$. The profile term is the unevenness of the group's
+mean profile: the sum of squared deviations of the group's test means
+from their own average, divided by *p* − 1.
+
+The profile term has an important property. A deficit that lowers every
+test by the same amount leaves it at zero, because adding a constant to
+every mean does not change their deviations from their own average. For
+the same reason, the profile term is untouched by any adjustment that
+removes a common shift, such as statistical adjustment for the OTBM. A
+group difference in dispersion produced by the profile term therefore
+survives adjustment for mean performance, even though no member of the
+group is any more variable than anyone else.
+
+An example makes the size of this effect concrete. Take 12 tests
+intercorrelated at .25 and a clinical group that has the normative
+correlations but whose mean is −2 on four memory scores and −0.5 on the
+other eight. The profile term is `r fmt(r4$profile*11, 1)`/11, so
+expected *s*^2^ rises from `r fmt(1 - r4$rho)` to `r fmt(r4$es2, 3)`. No
+one in this group varies around the group's profile more than a healthy
+person varies around the normative profile, yet a member of the group
+exceeds the normative 95th percentile of dispersion with probability
+`r apa_r(r4$exceed)`, and the standardized difference in ISD between the
+groups is about *d* = `r fmt(r4$d)`. The profile term has a simple form
+when a deficit of *δ* standard deviations falls on *k* of the *p* tests
+and the others are spared, $$
+\boldsymbol{\mu}^{\top}\mathbf{C}\boldsymbol{\mu} = \delta^{2}\,\frac{k(p - k)}{p}.
+$$ {#eq-domain} In the example above, the memory tests sit
+`r fmt(r4$delta, 1)` standard deviations below the others, so *δ* =
+`r fmt(r4$delta, 1)`, *k* = 4, and *p* = 12 give `r fmt(r4$delta^2)` × 4
+× 8/12 = `r fmt(r4$domain, 1)`. Two features of @eq-domain matter later:
+the term grows with the square of the deficit, and for a fixed battery
+length it is largest when the affected domain makes up half the battery.
+
+An uneven mean profile can arise in two ways. The obvious one is a
+condition that affects some abilities more than others. The less obvious
+one is a condition that lowers a single ability uniformly when the tests
+reflect that ability to different degrees, because the tests that load
+more strongly on the ability fall further. For example, if five memory
+scores load .85, .80, .70, .60, and .50 on a single memory ability, a
+group whose memory ability is two standard deviations below the
+reference population has an expected within-person variance across the
+five scores that is greater by
+`r fmt(4*var(c(.85,.80,.70,.60,.50)), 3)`, even though the deficit is
+uniform on the ability itself. The variance term, for its part, rises
+when patients differ among themselves in which tests are affected: a
+group made up of subgroups that share a covariance matrix but have
+deficit profiles of different shapes spreads more around its overall
+mean profile than any subgroup does around its own (Appendix B).
+Finally, dispersion is blind to the direction of a deficit. A group with
+impaired memory and a group with impaired naming, by the same amounts,
+have the same profile term, since dispersion registers that a profile is
+uneven but not where.
+
+### Why Dispersion Differences Are Small When Deficits Are Small
+
+Because the profile term grows with the square of the deficit while mean
+scores move in proportion to it, small deficits barely move dispersion.
+Consider 10 tests intercorrelated at .30 and a deficit of *δ* on two of
+them. The standardized difference in ISD between the clinical and
+healthy groups is `r paste(fmt(small$d_isd[1:3]), collapse = ", ")`, and
+`r fmt(small$d_isd[4])` for *δ* = 0.25, 0.5, 1, and 2, while the
+standardized difference in the mean of the two affected tests is
+`r paste(fmt(small$d_mean[1:3]), collapse = ", ")`, and
+`r fmt(small$d_mean[4])`. A deficit that moves the affected tests by six
+tenths of a standard deviation therefore moves dispersion by about one
+tenth of its own. Studies of groups with small deficits, such as
+preclinical or subjectively impaired samples, should expect dispersion
+differences near zero even when the groups differ on the tests
+themselves.
+
+## Result 5: The CoV Is a Function of Level and ISD
+
+Some studies find that the CoV separates diagnostic groups better than
+the ISD, and others find the reverse. The reason follows from its
+definition. On the *T* metric, the CoV equals $s/(5 + \bar{z})$ when *s*
+is in *z* units, so it is computed from just two numbers, the OTBM and
+the ISD, and contains no other information about the profile. Any
+classification the CoV achieves can therefore be matched by a rule that
+uses the OTBM and ISD directly; in the language of the likelihood ratio,
+the AUC of the CoV cannot exceed that of the best possible use of the
+pair ($\bar{z}$, *s*).
+
+What the CoV adds to the ISD is level. Suppose a clinical group differs
+from a healthy one only in level, with every test lowered by one
+standard deviation, so that dispersion has exactly the same distribution
+in both groups. With 10 tests intercorrelated at .35, the ISD separates
+the groups with an AUC of `r apa_r(r5$auc_isd)`, as it must. The CoV
+separates them with an AUC of `r apa_r(sims$r5_auc_cov)`, simply because
+its denominator falls with level, and the OTBM alone reaches
+`r apa_r(r5$auc_otbm)`. A CoV advantage over the ISD in groups that
+differ in level is thus the level the CoV contains, not evidence that it
+measures dispersion better.
+
+Two qualifications apply. The bound is against the best possible use of
+the pair, not against a particular statistical model, so a model that is
+linear in $\bar{z}$ and *s* can be beaten by the CoV, which combines
+them nonlinearly. The same logic also suggests that the CoV will be more
+reliable than the ISD whenever level is much more reliable than
+dispersion, as it usually is, although the reliability of a ratio has no
+general closed form, so this is an expectation rather than a theorem.
+
+## Result 6: When Groups Differ Only in Their Mean Profiles, Dispersion Adds Nothing to the Scores
+
+The last question about groups is whether dispersion can add to the
+identification of a clinical group beyond what the scores themselves
+provide. Suppose scores are multivariate normal in both groups, with the
+same correlation matrix **R** and mean profiles **0** and **δ**. The
+likelihood ratio then depends on the profile only through a single
+weighted sum of the scores, **δ**^⊤^**R**^−1^**z**, which is the linear
+discriminant. No rule can exceed its AUC, $$
+\mathrm{AUC}_{\max} = \Phi\left( \frac{\Delta}{\sqrt{2}} \right), \qquad \Delta^{2} = \boldsymbol{\delta}^{\top}\mathbf{R}^{- 1}\boldsymbol{\delta},
+$$ {#eq-auc} where Δ is the Mahalanobis distance between the two groups'
+mean profiles. No dispersion index, alone or combined with anything
+else, can exceed @eq-auc. The OTBM, which weights every test equally,
+attains it only when the deficit is the same on every test (with equal
+correlations).
+
+It is important to distinguish adjusting for the OTBM from comparing
+against the scores themselves. In the memory example of Result 4, the
+best weighted sum of the 12 scores separates the groups with an AUC of
+`r apa_r(r6$full["best"], 3)`. The OTBM reaches
+`r apa_r(r6$full["otbm"], 3)`, the ISD alone
+`r apa_r(r6$full["isd"], 3)`, and the best possible combination of the
+OTBM and ISD `r apa_r(sims$r6$full["pair"], 3)`, with the CoV
+(`r apa_r(sims$r6$full["cov"], 3)`) falling between the OTBM and that
+combination, as Result 5 requires. With every deficit halved, the same
+four values are `r apa_r(r6$half["best"], 3)`,
+`r apa_r(r6$half["otbm"], 3)`, `r apa_r(r6$half["isd"], 3)`, and
+`r apa_r(sims$r6$half["pair"], 3)`. Dispersion therefore adds to the
+OTBM, and that contribution survives adjustment for mean performance. It
+adds nothing to the scores themselves, however, because the weighted sum
+already uses everything that distinguishes the groups.
+
+Under these conditions, a finding that dispersion improves on the
+battery mean is expected, and a finding that it improves on the best
+linear use of the scores is impossible. Dispersion can carry information
+beyond the mean profile only if the groups differ in their covariance
+(because individuals in one group spread more around their own profile
+or the tests correlate differently) or if the scores depart from
+normality. Incremental validity beyond the linear discriminant is
+therefore evidence of such a difference, but it is not by itself
+evidence of a dispersion construct, since floors, ceilings, norming, and
+diagnostic rules can all produce covariance differences, as the next two
+sections show.
+
+# What the Scoring Process Does to Dispersion
+
+The middle steps of Figure 2 lie between the test and the reported
+score. Most of them are fixed by the norming study and the test
+publisher before a clinician sees any score, so their effects are
+present whether or not anyone chooses them. Each moves dispersion in a
+direction that follows from the three channels: bounds and floors bend
+it, rounding nudges it, and norms that do not fit the people tested add
+dispersion that is stable but has no cognitive content.
+
+## Result 7: A Common Bound Can Only Lower Dispersion, but Test-Specific Floors Need Not
+
+The clinical question is what happens to dispersion when scores reach
+the limits of the tests or of the reporting metric. Consider first a
+bound common to every test, as when all scores are reported as
+*T*-scores between 20 and 80. If every score is clamped to the same
+interval, each person's *s*^2^ can only fall. This is easiest to see
+from the average-discrepancy form of the within-person variance:
+clamping two scores to the same interval never increases the distance
+between them, so by @eq-pairwise no pairwise discrepancy grows and their
+average cannot grow either (Appendix B).
+
+Floors and ceilings that differ across tests behave differently. Imagine
+a person whose true standing is *z* = −4 on two tests whose floors are
+−3 and −2. The recorded profile is (−3, −2), and *s*^2^ rises from 0 to
+`r fmt(floor_pair_s2, 1)`. Such differences are routine. In the Mayo
+Normative Studies, for example, a perfect Boston Naming Test score
+converts to an unadjusted scaled score of 16, whereas a fast Trail
+Making Test Part A time reaches 20 [@karstens2024mayo], so the two
+ceilings differ by more than a standard deviation before any demographic
+adjustment.
+
+As severity grows, more scores reach their floors, and expected
+dispersion converges to the dispersion of the floors themselves, which
+is zero only when the floors are equal. An uneven deficit therefore
+produces an inverted U across severity whenever floors are within reach:
+dispersion first rises with the profile term of Result 4 and then falls
+as scores pile up at their floors. As an illustration, take 10 tests
+intercorrelated at .35, a deficit of *δ* on three memory tests and
+0.4*δ* on the other seven, and floors at *z* = −3 on the memory tests
+and −4 on the others. Without floors, expected *s*^2^ rises steadily
+from `r fmt(r7_at(0)$es2_nofloor)` at *δ* = 0 to
+`r fmt(r7_at(3)$es2_nofloor)` at *δ* = 3 and
+`r fmt(r7_at(8)$es2_nofloor)` at *δ* = 8. With floors, it rises to a
+peak of about `r fmt(r7_peak$es2_floor)` at *δ* =
+`r fmt(r7_peak$delta, 2)`, when `r fmt(100*r7_peak$at_floor, 0)`% of
+scores sit at a floor, and then falls to `r fmt(r7_at(6)$es2_floor)` at
+*δ* = 6 and `r fmt(r7_at(8)$es2_floor)` at *δ* = 8, approaching the
+dispersion of the floors themselves, `r fmt(floor_s2)`. Where the peak
+falls depends on how deep the floors are relative to the deficit, so it
+differs across batteries, and even across scoring systems for the same
+battery. And because linear norms give the same floor or ceiling
+different normed values for people with different demographic
+characteristics, the dispersion a battery permits at its bounds also
+differs across demographic groups, even when the norms are correct on
+average (Appendix B).
+
+## Result 8: Rounding Adds a Small, Known Amount
+
+If rounding errors are independent of the scores and spread evenly over
+one grid step *h*, rounding raises expected *s*^2^ by the average of
+*h*^2^/12 across tests. Scaled scores (*h* = 1/3 in *z* units) add
+`r fmt(rd_scaled, 4)`, *T*-scores (*h* = 1/10) add `r fmt(rd_T, 4)`, and
+a battery with half of each adds `r fmt(rd_mix, 4)`. Against normal
+dispersion of 0.55 to 0.75, these are about 1% or less, so rounding can
+safely be ignored in most applications. Near the bounds, where errors
+are no longer evenly spread, Result 7 governs instead.
+
+## Result 9: Normative Offsets Add Dispersion and Reliability Without Cognitive Content
+
+The last scoring question is what happens when the norms do not describe
+the people tested. If test *j* is normed against a source whose mean
+differs from that of the population being tested, that population's
+normed scores carry a mean offset *m~j~*, and @eq-es2gen gives $$
+E(s^{2}) = 1 - \bar{r} + \frac{\mathbf{m}^{\top}\mathbf{C}\mathbf{m}}{p - 1}.
+$$ {#eq-offset} Offsets that are equal on every test add nothing, but
+unequal offsets add dispersion by exactly the formula for an uneven
+deficit, even though nothing about anyone's cognition is uneven. Unequal
+offsets arise whenever norms from different samples are combined, when a
+demographic adjustment fits some tests better than others, and when a
+normative sample included people with undetected impairment that affects
+some tests more than others.
+
+Offsets also raise reliability. When the same offsets apply at both
+testings, they are stable and raise the test-retest correlation of
+*s*^2^ above *k*^2^, toward *k* (Appendix B gives the formula). With 10
+tests, *ρ* = `r apa_r(r9$rho)`, and reliabilities of `r apa_r(r9$r)`,
+the reliability of *s*^2^ is `r apa_r(r9$k^2, 3)` under correct norms.
+Offsets of +1 standard deviation on two of the tests add `r fmt(r9$add)`
+to expected *s*^2^ and raise its reliability to `r apa_r(r9$rel, 3)`. In
+a test-retest study, a stable offset cannot be told apart from a stable
+feature of the person, so dispersion that is both higher and more
+reliable under one scoring system than another is not, on that evidence
+alone, more cognitive.
+
+# What the Assessor's Choices Do to Dispersion
+
+The same performance yields different dispersion values, reference
+distributions, and group differences depending on the assessor's choices
+in the last three steps of Figure 2. Unlike the scoring steps, these
+choices are made anew in each evaluation and each study, which is one
+reason published dispersion values are difficult to compare. Three
+results quantify the most consequential of these choices, the last of
+which shows that a diagnostic rule applied to the battery creates a
+group difference in dispersion even in a population with no disease.
+
+## Result 10: Battery Composition Sets the Reference and the Sensitivity
+
+The clinical question is how the tests that are included, omitted, or
+counted more than once change what dispersion can show. Composition
+matters first for calibration. Result 1 gives an exact distribution for
+any set of tests, so every composition can be calibrated, but a
+dispersion value is interpretable only together with the tests that
+produced it; across the nine batteries of Table 4, the 95th percentile
+of the ISD runs from 9.6 to 12.9 *T*-points.
+
+Composition also decides which deficits dispersion can register. By
+@eq-domain, with 12 tests and *δ* = 1, a deficit confined to 2 tests
+raises expected *s*^2^ by `r fmt(breadth[1])`, one spread over 4 tests
+by `r fmt(breadth[2])`, and one spread over 6 tests by
+`r fmt(breadth[3])`. Beyond half the battery, the effect declines again,
+and a deficit on every test adds nothing. The same memory impairment
+therefore raises dispersion more in a battery with several memory scores
+than in one with a single memory score, up to the point at which memory
+makes up half the battery.
+
+The patient's battery illustrates a third aspect of composition: several
+scores often come from one test. Her nine scores include immediate and
+delayed recall of the same story, immediate and delayed recall of the
+same list, and both parts of the Trail Making Test. Analyzing several
+scores from one test does two things. Their high mutual correlation
+raises the battery's average intercorrelation, which lowers the
+dispersion expected in healthy people, and a deficit on that test enters
+the profile term once for each of its scores, so the test carries more
+weight than tests represented by a single score. A derived score that is
+an exact function of scores already analyzed, such as their difference,
+adds no new information and makes the correlation matrix singular, so
+that correlation-weighted indices such as *Q* cannot be computed.
+Finally, more tests make each person's ISD a more precise estimate of
+their own dispersion, which narrows the upper percentiles of the healthy
+distribution (Table 4), but under equal correlations they do not raise
+the between-person reliability of dispersion (Result 3).
+
+## Result 11: Demographic Adjustment Changes Dispersion Even When It Is Correct
+
+One might expect demographically adjusted scores to have the same
+dispersion as unadjusted ones, since adjustment is meant only to change
+the reference group. That expectation is wrong. Suppose scores are
+standardized against a whole population without demographic adjustment,
+and a covariate such as age correlates *β* with every one of them.
+Adjustment removes the covariate's effect and rescales each score to
+unit variance among people with the same covariate value. The adjusted
+scores correlate less with one another, because part of what they shared
+was the covariate, and so their expected within-person variance rises,
+$$
+E\left( s_{\text{adjusted}}^{2} \right) = \frac{1 - \bar{r}}{1 - \beta^{2}}.
+$$ {#eq-adj}
+
+The NACC correlation matrices of Table 4 show the size of this effect in
+practice. Among cognitively normal participants, the 10 UDS 2 scores
+have an average intercorrelation of
+`r apa_r(nacc$rbar[["uds2_raw"]], 3)` as raw scores (equivalently, as
+unadjusted *z*-scores, since a correlation does not change when scores
+are rescaled) and `r apa_r(nacc$rbar[["uds2_z"]], 3)` after demographic
+adjustment, so expected *s*^2^ rises from
+`r fmt(1 - nacc$rbar[["uds2_raw"]])` to
+`r fmt(1 - nacc$rbar[["uds2_z"]])` and a typical ISD from about
+`r fmt(10*sqrt(1 - nacc$rbar[["uds2_raw"]]), 1)` to
+`r fmt(10*sqrt(1 - nacc$rbar[["uds2_z"]]), 1)` *T*-points. For the 12
+UDS 3 scores, the average falls from
+`r apa_r(nacc$rbar[["uds3_raw"]], 3)` to
+`r apa_r(nacc$rbar[["uds3_z"]], 3)`, and expected *s*^2^ rises from
+`r fmt(1 - nacc$rbar[["uds3_raw"]])` to
+`r fmt(1 - nacc$rbar[["uds3_z"]])`. In @eq-adj, these changes correspond
+to a single covariate correlating about `r apa_r(nacc$beta[["uds2"]])`
+and `r apa_r(nacc$beta[["uds3"]])` with every test. Nothing about
+anyone's cognition has changed: the adjustment removed variance that the
+tests shared, which never contributed to dispersion, and then rescaled
+what remained. Under equal correlations and reliabilities, the stable
+share *k* of Result 3 is the same before and after adjustment, so the
+reliability of *s*^2^ is unchanged.
+
+The reverse problem arises when scores are not adjusted. When a
+covariate's effects differ across tests, scores not adjusted for it,
+such as sample-referenced *z*-scores, have a dispersion that depends on
+each person's covariate value (Appendix B). The dependence is U-shaped
+around the sample's average covariate value, and its size is set by how
+much the covariate's effects differ across tests. With 10 tests
+intercorrelated at .35 and age correlations rising evenly from .1 to .5
+across the tests, expected *s*^2^ is `r fmt(r11$u[1])` at the sample's
+mean age, `r fmt(r11$u[2])` one standard deviation away, and
+`r fmt(r11$u[3])` two standard deviations away, in either direction. The
+same mechanism applies to any characteristic left unadjusted whose
+effects differ across tests, including education and race. A gradient
+that rises steadily across the whole range of the covariate, rather than
+in both directions from its center, requires something more: effects
+that accelerate with the covariate, variances that change with it, or a
+skewed covariate distribution. Unequal covariate effects left in
+unadjusted scores are also stable, person-specific offsets, so by Result
+9 they raise the test-retest reliability of dispersion, and full
+adjustment should lower it.
+
+## Result 12: A Diagnostic Rule Applied to the Battery Creates Dispersion in the Group It Defines
+
+In much of the literature, a clinical group is defined by low scores on
+the same battery whose dispersion is then compared across groups. How
+much of the group difference does the definition itself produce?
+@eq-es2gen holds for any group with finite variances, including a group
+selected by a rule, and selection changes both of its terms. A rule that
+requires low scores on some tests but not others lowers those tests'
+means in the selected group and so creates a profile term. A rule that
+requires one or more individual low scores selects people whose profiles
+contain an extreme score, which raises the spread around the group's
+profile and so raises the variance term. Either way, people who meet the
+rule are more dispersed than people who do not, in a population that
+contains no disease and no dispersion construct.
+
+Table 5 shows how large this effect is by applying four rules to healthy
+people on an idealized battery of 10 tests intercorrelated at .35, three
+of which are memory tests. Rules that count individual low scores create
+the largest differences, mainly through the variance term. A rule met by
+a single score of −1.5 or lower on any of three memory tests divides
+healthy people into groups whose ISDs differ by about half a standard
+deviation (*d* = `r fmt(t5_d(2))`), which is about the size of the
+meta-analytic difference between MCI and healthy groups [*g* = 0.47,
+@aita2025cognitive]. Rules built on a composite create smaller
+differences, mostly through the profile term. I do not mean by this
+comparison that published MCI differences are artifacts, since real
+diagnoses draw on more than test scores, and rules, batteries, and
+populations differ across studies. The point is that whenever dispersion
+is computed on the battery used for diagnosis, the rule itself
+contributes a difference whose size depends on the rule, and that
+contribution must be accounted for before the remainder is attributed to
+the condition. The cleanest designs therefore define groups from
+information that does not enter the dispersion index, such as
+biomarkers, a diagnosis made without the index's tests, or a separate
+battery. Where that is not possible, the rule's contribution can be
+computed from the battery's correlation matrix, as in Table 5, and
+reported alongside the observed difference.
+
+The choice of index is itself one of the assessor's choices, and its
+consequences have already been shown: the ISD and MD measure unevenness
+against the battery's own reference, the CoV adds level and depends on
+the zero point of the metric, and *Q* weights unevenness by the
+battery's correlations. As the patient showed, the same profile can be
+ordinary by one index (her ISD at the `r ord(pct_isd(.35))` percentile)
+and highly unusual by another (her *Q* at the
+`r fmt(100*pchisq(Q_struct, 8), 1)`th percentile under the structured
+correlations). Reporting which index was computed, and on which scores,
+is therefore as necessary as reporting the tests and norms.
+
+# Returning to the Five Questions
+
+With the twelve results in hand, I now return to the five questions and
+set the published findings beside what the model implies. Where a source
+reports enough statistics, the check is quantitative and uses those
+statistics alone. Where a calculation needs a quantity the source did
+not report, usually the average intercorrelation of the tests, I state
+the value used, and agreement obtained by choosing that value is treated
+as a fit rather than a test. Table 7 summarizes the readings.
+
+## How Much Dispersion is Normal?
+
+The teaching case of @kiselica2024advances [Table 5] is a useful place
+to start. Their hypothetical patient has 16 demographically corrected
+*T*-scores (30, 17, 18, 35, 40, 26, 45, 36, 37, 44, 31, 30, 34, 26, 45,
+42), and the profile is interpreted as highly variable on the basis of a
+CoV of .22. The table's printed summary (mean
+`r fmt(kis$printed_mean, 1)`, SD `r fmt(kis$printed_sd, 1)`) does not
+match its listed scores, which give a mean of `r fmt(kis$mean, 1)`, an
+ISD of `r fmt(kis$isd)`, and a CoV of `r apa_r(kis$cov, 3)`. Because the
+battery's correlation matrix is not published, I applied Result 1 over a
+range of equal correlations. With the recomputed ISD, the percentile is
+`r paste(fmt(sapply(c(.25, .35), kis$pct), 0), collapse = ", ")`, and
+`r fmt(kis$pct(.45), 0)` for *ρ* = .25, .35, and .45, and with the
+printed SD it is
+`r paste(fmt(sapply(c(.25, .35), kis$pct, sdT = kis$printed_sd), 0), collapse = ", ")`,
+and `r fmt(kis$pct(.45, kis$printed_sd), 0)`. Under either reading, the
+spread is unremarkable for a healthy person. The level is not: as the
+mean of 16 tests intercorrelated at .35, an OTBM of `r fmt(kis$zbar)`
+corresponds to a standardized composite of `r fmt(kis$comp)`, at the
+`r fmt(100*pnorm(kis$comp), 1)`th percentile. The CoV is high because
+the level is low, and the same ISD would give a CoV of
+`r apa_r(kis$cov_avg, 3)` at an average level (Result 5). This case is
+in some ways the mirror image of our patient, whose level was
+unremarkable and whose pattern was extraordinary; here the spread is
+unremarkable and the level is very low.
+
+The frequency of large discrepancies in healthy adults provides a second
+check. @schretlen2003examining computed the MD across `r schretlen$k`
+sample-referenced *z*-scores in `r schretlen$n` healthy adults. An
+idealized battery of 32 equally correlated tests reproduces their
+central findings: `r fmt(sims$schretlen_ideal["ge3", "r40"], 0)`% to
+`r fmt(sims$schretlen_ideal["ge3", "r30"], 0)`% of people have an MD of
+at least 3 for $\bar{r}$ = .40 to .30 (observed, `r schretlen$ge3[1]`%
+to `r schretlen$ge3[2]`%), and the mean MD is
+`r fmt(sims$schretlen_ideal["mean", "r40"])` to
+`r fmt(sims$schretlen_ideal["mean", "r30"])` (observed,
+`r fmt(schretlen$mean_md, 1)`). It does not reproduce the upper tail,
+however, predicting that `r fmt(sims$schretlen_ideal["ge4", "r40"], 0)`%
+to `r fmt(sims$schretlen_ideal["ge4", "r30"], 0)`% have an MD of at
+least 4 (observed, `r schretlen$ge4`%) and a standard deviation of MD of
+`r fmt(sims$schretlen_ideal["sd", "r40"])` to
+`r fmt(sims$schretlen_ideal["sd", "r30"])` (observed,
+`r fmt(schretlen$sd_md, 1)`). As shown under the question of level, the
+departure that explains this excess tail also explains the correlation
+between MD and level that the same authors reported.
+
+A third check comes from a two-test index. @fatima2026utility computed
+memory dispersion in 1,595 NACC participants as the ISD of Logical
+Memory immediate and delayed recall. With only two tests, Result 1 makes
+the ISD the absolute value of a normal variable, so its standard
+deviation must equal `r fmt(halfnormal_ratio, 3)` times its mean
+whatever the correlation between the two scores. In participants
+diagnosed as cognitively normal at follow-up, the published mean and SD
+were `r fmt(fisd("normal", "memory_lm"))` and
+`r fmt(fisd("normal", "memory_lm", "isd_sd"))`, a ratio of
+`r fmt(fat$lm_ratio["normal"])`. The correlation fixes the mean as well:
+Logical Memory immediate and delayed recall correlate
+`r apa_r(nacc$r_lm)` among cognitively normal NACC participants, which
+implies a mean ISD of `r fmt(nacc$lm_mean)` and an SD of
+`r fmt(nacc$lm_sd)`, close to the published values. In participants
+diagnosed with MCI or dementia at follow-up, the ratios were
+`r fmt(fat$lm_ratio["mci_converter"])` and
+`r fmt(fat$lm_ratio["dementia_converter"])`. These groups are more
+variable than the idealized battery allows, which Result 4 attributes to
+memory deficits that differ in size within each group and so raise the
+variance term.
+
+## Which Index Should Be Used?
+
+In @leese2026examining, @kiselica2024norms, and @freilich2026dispersion,
+the CoV separated diagnostic groups better than the ISD (e.g., *η*^2^ =
+.31 vs. .08 in Leese et al., and AUCs up to .96 vs. .63 to .75 in
+Freilich & Holtzer). The groups differed in level in each study. In
+Leese et al., diagnoses were also made from extensive neuropsychological
+testing, so the groups were defined in part by the same scores whose
+dispersion was compared. The same holds for Kiselica, Kaser, et al.,
+whose groups were defined by NACC clinical diagnoses that a clinician or
+consensus panel assigns from all available interview, cognitive,
+behavioral, biomarker, imaging, and genetic data, and the cognitive data
+at those visits include the UDS 3 battery on which dispersion was
+computed. By Result 5, the CoV's advantage is the level it contains:
+with no difference in dispersion at all, the CoV reached an AUC of .71
+against .50 for the ISD. Where groups are defined in part by the
+battery, Result 12 adds a second contribution, because the rule raises
+the ISD of the group it defines, and the CoV inherits both that
+difference and the difference in level. This reading converges with the
+finding that the ISD modeled jointly with the mean outperformed the CoV
+[@nguyen2026refining], which is what Result 5 predicts once level and
+dispersion enter a model separately. @karr2026nihtoolbox also found the
+CoV more reliable than the ISD (.63 vs. .49 for *T*-scores and .43 vs.
+.33 for standard scores), the direction the level component suggests.
+Together with the CoV's dependence on the zero point of the metric,
+these results are a reason to report the ISD and the OTBM separately,
+consistent with Del Bene et al.'s [-@delbene2026cognitive] observation
+that the CoV is most appropriate on a scale with an absolute zero.
+
+## Is Dispersion Reliable Enough to Interpret?
+
+@compton2026reliability attributed the reliability of
+`r apa_r(compton_rel)` in 2,224 cognitively unimpaired NACC participants
+to random measurement error. Result 3 implies a different reading.
+Inverting *k*^2^ = `r apa_r(compton_rel)` gives *k* ≈
+`r apa_r(k_from_rel(compton_rel))`, so about two thirds of normal
+dispersion is stable and one third is error. The same calculation
+applied to the 1- to 2-week NIH Toolbox reliabilities
+[`r apa_r(karr_rel[1])` to `r apa_r(karr_rel[2])`, @karr2026nihtoolbox]
+gives *k* ≈ `r apa_r(k_from_rel(karr_rel[1]))` to
+`r apa_r(k_from_rel(karr_rel[2]))`. Low reliability is what a battery of
+individually reliable tests produces when most dispersion is stable.
+Compton et al.'s reliability for the ISD also fell as the retest
+interval lengthened, from `r apa_r(compton_int$isd[1])` at 6 to 12
+months to `r apa_r(compton_int$isd[2])` at 13 to 18 months and
+`r apa_r(compton_int$isd[3])` at 19 to 24 months, while the reliability
+of the global composite stayed between
+`r apa_r(min(compton_int$composite))` and
+`r apa_r(max(compton_int$composite))` [@compton2026reliability, Table
+A2]. A decline confined to dispersion is what true change in the shape
+of profiles between testings would produce, so Result 3, which assumes
+no such change, describes the shortest interval, where a reliability of
+`r apa_r(compton_int$isd[1])` implies *k* ≈
+`r apa_r(k_from_rel(compton_int$isd[1]))`. Because each interval
+contains different participants, part of the decline may also reflect
+who returned early or late.
+
+The model also reverses the expectation that healthy groups should show
+high reliability because their scores are restricted to the normal range
+[@delbene2026cognitive]. Healthy groups should instead show the *lowest*
+reliability, since their dispersion is produced only by the battery's
+correlations and reliabilities and is bounded by *k*^2^. Members of a
+clinical group differ in stable ways in the shape of their profiles,
+which raises reliability (Result 3), and stable uneven deficits act like
+the stable offsets of Result 9. The greater stability of across-domain
+dispersion in an MCI clinic sample [*r* = .69 over about 1.5 years,
+@desruisseaux2025examining] is therefore expected. The same distinction
+clarifies the recommendation that more tests yield more stable estimates
+of variance [@delbene2026cognitive]: more tests make each person's
+estimate more precise, but under equal correlations they do not raise
+the between-person reliability of dispersion. One finding runs the other
+way. On the NIH Toolbox, dispersion from fully adjusted *T*-scores was
+more reliable than dispersion from age-adjusted standard scores
+[@karr2026nihtoolbox]. Results 9 and 11 predict the reverse if the
+age-adjusted scores retain stable demographic offsets that differ across
+tests, so I list this finding as unexplained.
+
+## Is Dispersion Uniquely Separable from Level?
+
+A common concern, stated in Del Bene et al.'s [-@delbene2026cognitive]
+fifth recommendation, is that including the OTBM as a covariate is
+problematic because the OTBM is used to compute the ISD and the two are
+therefore not independent. Result 2 shows that this premise does not
+hold on an idealized battery: the ISD is uncorrelated with the OTBM for
+every correlation matrix, and using the mean to compute the deviations
+creates no dependence. The concern is correct for the CoV, which
+contains the OTBM in its denominator. Where the ISD and OTBM are
+correlated in data, the correlation is informative, because it points to
+an asymmetric departure from the idealized battery.
+
+The healthy sample of @schretlen2003examining provides such a
+correlation: MD correlated −.51 with each person's mean *z*-score.
+Because the scores were referenced to the sample itself, Result 2 says
+that the correlation requires an asymmetric departure. The age range is
+one candidate, since scores were not adjusted for age across 20 to 92
+years, but by Result 11, linear age effects that differ across tests
+produce a U-shaped dependence of dispersion on age rather than a
+correlation with level, and MD did not fall when Schretlen et al.
+adjusted each measure for age. The shapes of the tests are the other
+candidate. Schretlen et al. noted that several tests sat near their
+ceilings and reported that most measures were negatively skewed
+(skewness as low as −2.40), and among the `r schretlen$extreme_n` people
+with the most extreme MD, the average lowest *z*-score was
+`r fmt(schretlen$extreme_low, 1)` while the average highest was
++`r fmt(schretlen$extreme_high, 1)`, so the extremes came from the lower
+end.
+
+The two candidate shapes leave different signatures. Table 6 adds each
+to an idealized battery of 32 tests intercorrelated at .40, with scores
+standardized against the sample as Schretlen et al.'s were. A ceiling,
+which piles scores up at the top while leaving an ordinary lower tail,
+produces a negative correlation between MD and level but leaves the
+spread of MD and its upper tail nearly unchanged. A heavy lower tail, of
+the kind completion times have when scored linearly, produces the
+negative correlation, the wider spread, and the excess upper tail
+together. With 8 to 16 such tests, at a skewness within the range
+Schretlen et al. reported, the correlation, mean, spread, and upper tail
+of MD reach or pass the observed values. The table shows that one
+mechanism suffices for the whole pattern; it is not an estimate of
+Schretlen et al.'s battery, and neither the number of skewed tests nor
+their skewness was fitted to the data.
+
+Across severity, the published pattern is the inverted U of Result 7.
+Battery-wide ISD rose at mild impairment and fell with worsening
+dementia [@reckess2014within], and dispersion among delayed memory
+scores was lower in amnestic MCI and Alzheimer's disease than in
+subjective cognitive impairment [@grewal2023intraindividual], as scores
+approached the floors of delayed recall. Both findings lie on the
+falling limb. Where severity stops at mild dementia, only the rising
+limb appears, as in @marsault2026cognitive, where dispersion increased
+steadily from healthy controls to mild Alzheimer's dementia.
+
+@fatima2026utility report enough statistics for a full decomposition of
+group dispersion: the mean and SD of all 10 demographically adjusted UDS
+2 *z*-scores and the mean and SD of the ISD in each of three groups.
+That is everything Result 4 needs except the correlations among the
+tests. Because *E*(*s*^2^) equals the squared mean ISD plus its
+variance, the observed values are `r fmt(fat$observed[1])` in
+participants diagnosed as cognitively normal at follow-up,
+`r fmt(fat$observed[2])` in those diagnosed with MCI, and
+`r fmt(fat$observed[3])` in those diagnosed with dementia. The profile
+term needs only the published means, and the variance term is what
+remains. Solving Result 4 for the common correlation that reproduces
+each group's variance term gives *ρ* = `r apa_r(fat$implied_rho[1])`,
+`r apa_r(fat$implied_rho[2])`, and `r apa_r(fat$implied_rho[3])`, and
+rounding of the published two-decimal summaries alone moves these by up
+to `r apa_r(fat$rho_rounding, 3)`. A single correlation therefore
+reconciles all three groups, although they differ in their test SDs and
+in their deficit profiles.
+`r if (has_nacc) paste0("The external check is the correlation matrix of the same 10 scores in the normative population. Among the cognitively normal NACC participants of Table 4, the demographically adjusted UDS 2 *z*-scores have an average intercorrelation of ", apa_r(fat$nacc_rbar, 3), ", and Result 4 with that full correlation matrix in place of a common correlation gives an expected *s*^2^ of ", fmt(fat$pred_nacc[1]), ", ", fmt(fat$pred_nacc[2]), ", and ", fmt(fat$pred_nacc[3]), " for the three groups, against ", fmt(fat$observed[1]), ", ", fmt(fat$observed[2]), ", and ", fmt(fat$observed[3]), " observed. The correlation that reconciles the published groups is the one these tests have among cognitively normal adults.") else "⟨NACC check pending: data/nacc_cn_baseline_correlations.csv not found.⟩"`
+
+The decomposition also shows where the group differences come from. The
+profile term is `r fmt(fat$profile[1])` in the cognitively normal group
+and `r fmt(fat$profile[2])` and `r fmt(fat$profile[3])` in the MCI and
+dementia groups, so the higher dispersion of the MCI and dementia groups
+comes entirely from the variance term, that is, from greater spread
+around their own group's profile. And the large profile term in the
+normal group is not cognitive, since `r fmt(100*fat$db_share, 0)`% of it
+comes from a single test, Digits Backward, whose mean *z* in that group
+was `r fmt_signed(fz("normal", "Digit Span Backward"))` (see the next
+question).
+
+The same calculation explains a finding the authors did not predict.
+Language dispersion (animal fluency, vegetable fluency, and the Boston
+Naming Test) was lower in the dementia group than in the cognitively
+normal group (`r fmt(fat$lang_isd_mean["dementia_converter"])` vs.
+`r fmt(fat$lang_isd_mean["normal"])`). In the normal group, vegetable
+fluency had a mean *z* of
+`r fmt_signed(fz("normal", "Vegetable fluency"))` while the other two
+tests were near zero, an uneven profile. In the dementia group, the
+deficit fell mostly on vegetable fluency (mean *z*
+`r fmt_signed(fz("dementia_converter", "Vegetable fluency"))`), which
+flattened the profile, and the profile term fell from
+`r fmt(fat$lang_profile[1])` to `r fmt(fat$lang_profile[2])`. With the
+NACC correlations among the three tests, Result 4 gives *E*(*s*^2^) of
+`r fmt(fat$lang_pred["normal"])` and
+`r fmt(fat$lang_pred["dementia_converter"])` for the two groups, against
+`r fmt(fat$lang_obs["normal"])` and
+`r fmt(fat$lang_obs["dementia_converter"])` observed. A deficit lowers
+dispersion when it falls on a test that sat above the others.
+
+Three null findings fit the second-order behavior of Result 4.
+Dispersion was not associated with cerebrospinal fluid amyloid or tau in
+439 adults without dementia [@watermeyer2020cognitive]; it did not
+differ between people with subjective cognitive decline who later
+progressed and those who did not, although a memory index did
+[@marsault2026cognitive]; and in @fatima2026utility, global dispersion
+did not differ by later outcome among participants normal at baseline.
+In amnestic MCI, where deficits are larger, Marsault et al. found
+dispersion higher in progressors, with only the episodic memory domain
+differing between groups, as the profile term predicts.
+
+Finally, three studies asked whether dispersion adds to mean
+performance, and each found what Result 6 predicts when group
+differences lie in the mean profile. In @fatima2026utility, adding
+global dispersion to demographic covariates and mean executive and
+memory composites did not improve the prediction of impairment at
+follow-up. In @marsault2026cognitive, adding dispersion to Logical
+Memory or Rey Auditory Verbal Learning Test delayed recall did not
+improve the classification of amnestic MCI progressors. And associations
+between dispersion and cognitive fluctuations in dementia with Lewy
+bodies survived adjustment for a screening score but not for the full
+OTBM [@webber2022dispersion]. In each study, the adjustment that removed
+dispersion's contribution was the one closest to the best linear
+composite.
+
+## Do Testing and Scoring Decisions Change Dispersion?
+
+The participants of @fatima2026utility diagnosed as cognitively normal
+at follow-up scored, on average, +`r fmt(fat$normal_mean)` SD above the
+NACC norms used to score them, and they did so unevenly:
+`r fmt_signed(fz("normal", "Digit Span Backward"))` on Digits Backward,
+`r fmt_signed(fz("normal", "Vegetable fluency"))` on vegetable fluency,
+`r fmt_signed(fz("normal", "Digit Symbol (Coding)"))` on Coding, and
+`r fmt_signed(fz("normal", "Boston Naming Test"))` on the Boston Naming
+Test. These are offsets in the sense of Result 9. They contribute
+`r fmt(fat$profile[1])` to *E*(*s*^2^) and explain why the group's mean
+ISD of `r fmt(fat$normal_isd)` exceeds the `r fmt(nacc$isd_uds2_mean)`
+that the same 10 tests would give if they were correctly normed, using
+the NACC correlation matrix.
+
+Sample-referenced scores show the mechanism of Result 11.
+@watermeyer2020cognitive standardized each test against their whole
+sample without demographic adjustment, and older and less educated
+participants had higher dispersion. When tests differ in their age and
+education slopes, each demographic subgroup carries an uneven mean
+profile relative to the pooled sample, and its profile term grows with
+the square of its distance from the sample's demographic center. The
+same result predicts that the age effect depends on the test set,
+because it scales with how much the tests' age slopes differ, and in
+Watermeyer et al., dispersion computed from four experimental tasks
+alone was unrelated to age. @delbene2025social show the same mechanism
+with race: with sample-referenced scores, dispersion was associated with
+race and no longer with impairment.
+
+Norms that adjust for some covariates but not others leave the same
+mechanism in place for the ones they omit. @kiselica2024norms computed
+the ISD from UDS 3 scores adjusted for age, sex, and education but not
+race, and non-White or Hispanic participants had higher dispersion than
+White non-Hispanic participants. They attributed the difference to
+structural and social factors that lower performance, but a uniform
+lowering of every score leaves dispersion unchanged (Result 2); the
+association requires race-related differences that are unequal across
+tests, which is what norms that omit race leave behind (Result 11).
+Lower education was also associated with more dispersion, particularly
+at the low end of the education range, even though the scores were
+adjusted for education. That is expected if the norms fit least well
+where their data are thinnest, or if scores spread more widely at low
+education than the single residual standard deviation of a regression
+norm allows, since the variance term of @eq-es2gen grows with the tests'
+variances. Sex, which the norms adjusted for, was unrelated to
+dispersion.
+
+The choice of norms matters in the same way. Norms that had not excluded
+people with MCI yielded low-score rates well below expectation on most
+tests in a new cognitively unimpaired sample but normal rates on Logical
+Memory [@karstens2024mayo], an unequal pattern of offsets that adds
+dispersion (Result 9). The same holds whenever a battery combines norms
+from different samples, which is why Del Bene et al.'s
+[-@delbene2026cognitive] recommendation to use similar demographic
+adjustments or co-normed tests is well founded. Demographic adjustment
+itself, correctly applied, raises dispersion: @karr2026spanish found
+that demographic adjustment substantially increased dispersion, the
+direction Result 11 predicts whenever the covariates affect all tests
+and the direction of the NACC correlations reported there, with no
+change in anyone's cognition.
+
+Two other recommendations in the same review can be made more precise.
+The first recommends *T*-scores over scaled scores partly because the
+coarser grid can artificially reduce variability. Result 8 shows that
+rounding to a coarser grid slightly *raises* expected dispersion, and
+that the difference between the two metrics is `r fmt(rd_diff, 4)` in
+*z*^2^ units, so the choice matters little for the ISD (though
+*T*-scores remain preferable for the CoV, whose denominator can
+otherwise approach zero). The second recommends batteries balanced
+across domains. Result 10 shows that balance is not neutral: dispersion
+is most sensitive to a deficit in a domain that makes up half the
+battery, so the choice of balance decides which deficits dispersion can
+register. Lastly, whenever groups are diagnosed with information that
+includes the scores whose dispersion is compared, Result 12 applies, and
+the rule contributes a dispersion difference of its own, which Table 5
+puts between *d* = `r fmt(min(sims$table5$d, na.rm = TRUE))` and
+`r fmt(max(sims$table5$d, na.rm = TRUE))` for common rules on a 10-test
+battery. None of the studies reviewed here reports that contribution,
+and the published group differences cannot be corrected for it from
+summary statistics alone.
+
+# Discussion
+
+The central claim of this article is that dispersion has a baseline. On
+an idealized battery, its distribution, its relationship to level, its
+attainable reliability, and its response to a group's deficit profile
+are all fixed by the battery's correlations and reliabilities. Each step
+of scoring moves dispersion in a predictable direction, and each choice
+the assessor makes about tests, scores, adjustments, and rules changes
+it in ways that can be computed. Read against that baseline, several
+conclusions in the literature change. Low reliability is expected even
+when most dispersion is stable. The CoV's advantage over the ISD is the
+level it contains. Elevation that survives adjustment for mean
+performance is what an uneven deficit profile produces, with no change
+in anyone's variability. And part of any dispersion difference between
+groups defined from the same battery is produced by the definition
+itself. None of this shows that a dispersion construct does not exist.
+What it shows is that evidence for such a construct must be a finding
+that the baseline, its known departures, and the assessor's choices do
+not already predict.
+
+Our running patient makes the clinical side of this point concrete. Her
+ISD was at the `r ord(pct_isd(.35))` percentile, her level at the
+`r ord(100*pnorm(zbar/sqrt(gbar)))`, and the drop between her immediate
+and delayed story recall would occur in about
+`r fmt(1e5*pnorm(-2.6/sqrt(0.4)), 0)` of every 100,000 healthy people. A
+clinician who read her profile through its ISD alone would call it
+unremarkable, and one who read it through its CoV would mostly be
+reading her level. What made her profile abnormal was its pattern,
+information that a single summary of spread discards and that a
+correlation-weighted index such as *Q*, or the discrepancy methods
+already available to clinicians, retains.
+
+## What Would Count as Evidence for a Dispersion Construct
+
+Result 6 gives the first criterion. If scores are multivariate normal
+with a common covariance in the groups compared, the best weighted sum
+of the scores is optimal, and no dispersion index can add to it. A
+dispersion construct must therefore leave a covariance signature, such
+as greater spread of individuals around their own group's profile or a
+different correlation structure, beyond what floors, ceilings, norming,
+and diagnostic rules produce. The appropriate test compares a classifier
+built on the full profile with the same classifier plus a dispersion
+index, in groups defined without the scores being analyzed. Adjusting
+for the OTBM alone is not that test, because the OTBM is optimal only
+for a flat deficit profile and leaves the profile term of Result 4
+untouched.
+
+If the construct is meant to be a trait, a stable tendency of the person
+to perform unevenly, it should leave two further signatures (Appendix
+B). It should make *s*^2^ more variable across people than the
+multivariate normal model with the same covariance allows, and it should
+make the test-retest reliability of dispersion rise toward 1 as tests
+are added, which differences in profile shape under the multivariate
+normal model do not do (Result 3). A mixture of subgroups with different
+deficit profiles can produce both signatures, however: the second
+whenever the subgroups' profiles differ in shape, and the first whenever
+the subgroup with the deficit makes up less than about 37% of the group.
+The two signatures are therefore necessary for a trait but do not, alone
+or together, separate a trait from such a mixture.
+
+## Recommendations
+
+Table 8 lists recommendations for practice and research, each tied to
+the result from which it follows and each using tools clinicians already
+have. In brief, a patient's ISD should be referred to the exact
+distribution for the tests actually given rather than to a fixed cutoff,
+and it should be reported alongside level and pattern. The ISD and OTBM
+should be reported separately rather than combined in the CoV. Low
+reliability should not by itself disqualify dispersion, and high
+reliability should not by itself reassure. Incremental validity should
+be tested against the best linear composite of the scores rather than
+against the OTBM, and groups should be defined with information that
+does not enter the dispersion index.
+
+## Generalizability and Relation to Other Methods
+
+The results are not specific to the ISD. Result 2 holds for every
+statistic that is unchanged by adding a constant to all scores and by
+reversing their sign, including the MD and robust measures of spread,
+and Results 1, 3, 4, and 9 hold for every index that is a quadratic form
+in the centered scores, including *Q*. The argument also extends to
+inconsistency, the within-person variability of response times on a
+single task. Response-time distributions are positively skewed and their
+spread typically grows with their mean, so the asymmetry Result 2
+requires for a correlation between level and variability is present by
+construction. Consistent with this, @desruisseaux2026specific found that
+within-person response-time variability shared roughly half of its
+variance with mean response time on two of three tasks.
+
+The framework is the same one that underlies base rates of low scores
+[@binder2009err; @brooks2010comparing; @crawford2007lowscores]. Base
+rates and dispersion are two summaries of one joint distribution, so the
+steps and choices of Figure 2 act on both: a ceiling that compresses
+dispersion also changes how often low scores occur, and a demographic
+adjustment that raises dispersion also changes the probability of at
+least one low score. The single-case methods of Crawford and colleagues,
+which account for the finite size of normative samples, apply to
+dispersion as well, and their supplementary methods for specific
+batteries already provide the abnormality of discrepancies between
+scores, which is what identified our patient's pattern
+[@crawford2012wais; @crawford2012rbans; @crawford2011dkefs].
+
+## Limitations
+
+Four limitations bound these conclusions. First, the latent multivariate
+normal layer is a working model. Observed scores identify only part of
+the latent correlation structure, so the model is assumed and checked
+through its predictions rather than proved from data. Second, different
+departures can produce the same headline finding; the reading of
+@schretlen2003examining shows how several statistics read together can
+separate some of them, but not all. Third, the re-examinations rest on
+published summaries, some reported incompletely, and on illustrative
+values of quantities such as the average intercorrelation, which I state
+with each claim. Fourth, the calculations that go beyond the exact
+results (the inverted U, Table 5, and Table 6) are illustrations under
+simple stated models, and magnitudes for a particular battery require
+that battery's correlation matrix and test properties.
+
+## Conclusion
+
+Before dispersion can carry diagnostic meaning, the dispersion a battery
+produces by construction must be subtracted from it. Part of that
+baseline comes from the battery's correlations and reliabilities, part
+from the steps that turn performance into reported scores, and part from
+the choices that clinicians and researchers make about what to analyze
+and how to judge it. The model clinicians already use for percentiles
+and base rates supplies that baseline exactly for an idealized battery,
+and in quantified form for the departures that the field's own practices
+create. Several current interpretations do not survive the subtraction,
+and those that do now have a stated test.
+
+# Declarations
+
+**Acknowledgments.** ⟨To be added.⟩ The NACC database is funded by
+NIA/NIH Grant U24 AG072122. NACC data are contributed by the NIA-funded
+ADRCs: P30 AG062429 (PI James Brewer, MD, PhD), P30 AG066468 (PI Oscar
+Lopez, MD), P30 AG062421 (PI Teresa Gomez-Isla, MD), P30 AG066509 (PI
+Thomas Grabowski, MD), P30 AG066514 (PI Mary Sano, PhD), P30 AG066530
+(PI Helena Chui, MD, Arthur Toga, PhD), P30 AG066507 (PI Marilyn Albert,
+PhD), P30 AG066444 (PI David Holtzman, MD), P30 AG066518 (PIs Lisa
+Silbert, MD, Kevin Duff, PhD), P30 AG066512 (PI Thomas Wisniewski, MD),
+P30 AG066462 (PI Scott Small, MD), P30 AG072979 (PI David Wolk, MD), P30
+AG072972 (PIs Charles DeCarli, MD, Rachel Whitmer, PhD), P30 AG072976
+(PI Andrew Saykin, PsyD), P30 AG072975 (PI Julie Schneider, MD, MS), P30
+AG072978 (PI Ann McKee, MD), P30 AG072977 (PI Robert Vassar, PhD), P30
+AG066519 (PI Joshua Grill, PhD), P30 AG062677 (PIs Brad Boeve, MD,
+Ronald Petersen, MD, PhD), P30 AG079280 (PI Jessica Langbaum, PhD), P30
+AG062422 (PI Gil Rabinovici, MD), P30 AG066511 (PI Allan Levey, MD,
+PhD), P30 AG072946 (PI Linda Van Eldik, PhD), P30 AG062715 (PI Sanjay
+Asthana, MD, FRCP), P30 AG072973 (PI Russell Swerdlow, MD), P30 AG066506
+(PIs Glenn Smith, PhD, ABPP, David Lowenstein, PhD, Ranjan Duara, MD),
+P30 AG066508 (PIs Stephen Strittmatter, MD, PhD, Christopher Van Dyck,
+MD), P30 AG066515 (PI Victor Henderson, MD, MS), P30 AG072947 (PI
+Suzanne Craft, PhD), P30 AG072931 (PI Henry Paulson, MD, PhD), P30
+AG066546 (PIs Sudha Seshadri, MD, Gladys Maestre, MD, PhD), P30 AG086401
+(PI Erik Roberson, MD, PhD), P30 AG086404 (PI Gary Rosenberg, MD), P30
+AG086403 (PI Angela Jefferson, PhD), P30 AG072958 (PIs Heather Whitson,
+MD, Gwenn Garden, MD, PhD), P30 AG072959 (PI Jagan Pillai, MD, PhD), P30
+AG092752 (Ihab Hajjar, MD, MS).
+
+**Funding.** This research received no specific grant or related funding
+from any agency in the public, commercial, or not-for-profit sectors.
+
+**Disclosure statement.** The author reports there are no competing
+interests to declare.
+
+**Declaration of generative AI use.** During preparation of this work,
+the author used the Aristotle agent from Harmonic to generate proofs in
+Lean to confirm the validity of the proofs presented in Appendix B.
+
+**Data availability statement.** No new data were collected. Published
+statistics analyzed here are reported in the cited sources.
+`r if (has_nacc) "Correlations among the UDS 2 and UDS 3 test scores were computed from data provided by the National Alzheimer's Coordinating Center (NACC), March 2026 data freeze; NACC data are available to qualified researchers on application to NACC, and the aggregate correlation matrices used here are included with the code." else ""`
+The manuscript source, the code that reproduces every computation, and the aggregate correlation matrices are available at <https://github.com/w-goette/cognitive-dispersion-mvn>. The **mvnrange** R package described in Appendix C is archived at <https://doi.org/10.5281/zenodo.24842016> [@goette2026mvnrange].
+
+::: {custom-style="Page Break Before"}
+**References**
+:::
+
+::: {#refs}
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 1**
+:::
+
+::: {custom-style="No Indent"}
+*Effect of Correlation on the Percentiles of Averaged T-Scores From Two
+Scores*
+:::
+
+```{r}
+#| label: table1
+ms_table1()
+```
+
+::: {custom-style="No Indent"}
+*Note.* Columns headed *r* give the percentile of the average of two
+*T*-scores that correlate *r* in the reference population (@eq-avg).
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 2**
+:::
+
+::: {custom-style="No Indent"}
+*Normed Scores of a Hypothetical Patient and Arithmetic for Profile
+Summary*
+:::
+
+```{r}
+#| label: table2
+ms_table2()
+```
+
+::: {custom-style="No Indent"}
+*Note.* ISD =
+$\sqrt{`r fmt(100*sum(dev^2))`/(9 - 1)} \approx `r fmt(10*isd)`$
+*T*-points (@eq-s2). Deviations are shown rounded to two decimals; their
+exact sum is zero.
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 3**
+:::
+
+::: {custom-style="No Indent"}
+*Coefficient of Variation for the Same Scores on Four Metrics*
+:::
+
+```{r}
+#| label: table3
+ms_table3()
+```
+
+::: {custom-style="No Indent"}
+*Note.* The *T*, scaled, and index scores are the *z*-scores transformed
+to each metric and rounded to integers; the means, ISDs, and CoVs are
+computed from the scores as shown.
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 4**
+:::
+
+::: {custom-style="No Indent"}
+*Exact Distribution of the Intraindividual Standard Deviation in Healthy
+People on Equally Correlated Idealized Batteries*
+:::
+
+```{r}
+#| label: table4
+ms_table4()
+```
+
+::: {custom-style="No Indent"}
+*Note.* Columns 50th to 99th give percentiles of the ISD in *T*-score
+points, computed with the divisor *p* − 1. Values for equally correlated
+batteries follow exactly from @eq-chisq. The last two rows use the
+correlation matrices of demographically adjusted UDS 2 (10 scores) and
+UDS 3 (12 scores) test scores among cognitively normal NACC participants
+at baseline, with percentiles computed from @eq-weighted by Imhof's
+method (Appendix C) and the mean ISD by simulation of 1,000,000
+profiles; the value in parentheses is their average intercorrelation.
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 5**
+:::
+
+::: {custom-style="No Indent"}
+*Dispersion Created by Impairment Rules in a Healthy Population*
+:::
+
+```{r}
+#| label: table5
+ms_table5()
+```
+
+::: {custom-style="No Indent"}
+*Note.* Idealized battery of 10 equally correlated tests (*ρ* = .35),
+three designated as memory tests. Values are from a simulation of
+2,000,000 people (`R/simulations.R`); "Above 95th percentile" is the
+percentage whose ISD exceeds the 95th percentile of the whole healthy
+population; *d* is the standardized difference in ISD between people who
+meet the rule and those who do not.
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 6**
+:::
+
+::: {custom-style="No Indent"}
+*Signatures of Two Asymmetric Departures in a 32-Test Battery of Healthy
+Adults*
+:::
+
+```{r}
+#| label: table6
+ms_table6()
+```
+
+::: {custom-style="No Indent"}
+*Note.* Simulated batteries of 32 tests with latent intercorrelation .40
+and every score standardized against the simulated sample (200,000
+people per row; `R/simulations.R`). A ceiling clamps the latent score at
++0.5 before standardization. A heavy lower tail scores the test as
+−exp(−0.5*w*) for a normal latent *w* (skewness
+`r fmt(sims$heavy_skew)`), as for a completion time scored linearly.
+:::
+
+::: {custom-style="Page Break Before"}
+**Table 7**
+:::
+
+::: {custom-style="No Indent"}
+*Published Findings Read Against the Baseline*
+:::
+
+```{r}
+#| label: table7
+ms_table7()
+```
+
+::: {custom-style="Page Break Before"}
+**Table 8**
+:::
+
+::: {custom-style="No Indent"}
+*Recommendations for Practice and Research*
+:::
+
+```{r}
+#| label: table8
+ms_table8()
+```
+
+::: {custom-style="Page Break Before"}
+**Figure 1**
+:::
+
+::: {custom-style="No Indent"}
+*Two Tests Seen as a Plane*
+:::
+
+```{r}
+#| label: figure1
+#| fig-width: 5
+#| fig-height: 5
+#| fig-alt: "Scatter of healthy people's immediate and delayed story recall z-scores around the diagonal of flat profiles, with the patient's point, its projection onto the diagonal, and the level and shape legs of the resulting right triangle."
+figure1(mode = params$figure_mode)
+```
+
+::: {custom-style="No Indent"}
+*Note.* Each gray point is a healthy person whose two scores correlate
+.80. Flat profiles lie on the diagonal. For the patient (immediate
+recall 50*T*, delayed recall 24*T*), the solid leg runs from the average
+person to the closest flat profile and reflects level; the dashed leg
+runs perpendicular to the diagonal and its length is the ISD. The two
+legs are at right angles, so their squared lengths add to the squared
+distance of the profile from the average person (@eq-ss; Appendix A3).
+:::
+
+::: {custom-style="Page Break Before"}
+**Figure 2**
+:::
+
+::: {custom-style="No Indent"}
+*The Steps From Ability to an Analyzed Dispersion Value*
+:::
+
+```{r}
+#| label: figure2
+#| fig-width: 6.5
+#| fig-height: 7.6
+#| fig-alt: "Flow chart of nine steps from abilities to the impairment rule, grouped into person and test, scoring, and assessor stages, with the dispersion channels each step acts through and the results that quantify it."
+figure2(mode = params$figure_mode)
+```
+
+::: {custom-style="No Indent"}
+*Note.* Steps 1–3 are produced by the person and the test, steps 4–6 by
+the scoring process, and steps 7–9 by the clinician's or researcher's
+choices. Filled squares mark the channels through which a step changes
+expected dispersion (@eq-es2gen): V, the variances of the tests; C, the
+correlations between tests; O, offsets between test means. S marks steps
+that can make score distributions asymmetric, which a correlation
+between level and dispersion requires (Result 2). Step 8 changes what is
+measured rather than acting through a channel. The last column gives the
+result in which each effect is quantified.
+:::
+
+::: {custom-style="Page Break Before"}
+**Appendix A: Statistical Foundations**
+:::
+
+This appendix collects the notation and derivations behind the section
+on the neuropsychological evaluation as a statistical model, for readers
+who want to follow them step by step. Its last two sections (A6 and A7)
+gather the facts about normal vectors and classification rules on which
+the proofs in Appendix B rely.
+
+**A1. Normed scores and the percentile as a *p*-value.** In @eq-z, the
+capital *Z* denotes the *possible* score of a person drawn at random
+from the reference population before anyone is tested, and the lowercase
+*z* denotes the score a particular person *obtained*. On the *z* metric
+the reference distribution is the *standard normal distribution*, *Z* \~
+*N*(0, 1), with mean zero and variance one. Its cumulative distribution
+function, $\Phi(z)$, returns the proportion of the population at or
+below *z*. The clinician's null hypothesis is that "the score is from
+the normative population," and because the clinician is usually
+interested in impairment, the alternative is one-tailed: "the score is
+lower than would be probable in the normative population." The
+one-tailed *p*-value for a *z*-score is exactly $\Phi(z)$, so the
+percentile, $100 \times \Phi(z)$, is the *p*-value of a one-sample
+*z*-test multiplied by 100. The equivalence is exact only when the
+normative mean and variance are known; when they are estimated from a
+sample, the single-case methods of @crawford2007bayesian apply.
+
+**A2. Two scores.** Two normed scores that correlate *r* follow the
+bivariate normal distribution, $$
+\mathbf{Z} \sim N_{2}\left( \mathbf{0},\ \begin{bmatrix} 1 & r \\ r & 1 \end{bmatrix} \right).
+$$ Any weighted sum *aZ~i~* + *bZ~j~* of jointly normal scores is normal
+with mean zero and variance *a*^2^ + *b*^2^ + 2*abr*. Taking *a* = 1 and
+*b* = −1 gives @eq-diff, and taking *a* = *b* = 1/2 gives @eq-avg. For
+the clinical examples in the text, a 10*T* difference between tests
+correlated .80 is $1.0/\sqrt{0.40} = `r fmt(1/sd_diff(.80))`$ standard
+deviations, and a difference this large in either direction occurs with
+probability
+$2\left[ 1 - \Phi(`r fmt(1/sd_diff(.80))`) \right] \approx `r apa_r(p_absdiff(10, .80))`$.
+The patient's delayed memory average of 30*T* (*z* = −2.0) is
+$-2.0/\sqrt{0.85} = `r fmt(z_avg(24, 36, .70))`$ standard deviations
+from the mean of such averages when *r* = .70, which is the
+`r fmt(pct_avg(24, 36, .70), 1)`th percentile, and the 44*T*
+learning–recall average (*z* = −0.6) is `r fmt(z_avg(52, 36, .70))`
+standard deviations, the `r ord(pct_avg(52, 36, .70))` percentile.
+
+**A3. The geometry of two scores.** Plot immediate story recall on the
+*x*-axis and delayed story recall on the *y*-axis (Figure 1). Profiles
+with equal scores lie on the diagonal *z*~1~ = *z*~2~, and the average
+person sits at the origin. For a person at (*z*~1~, *z*~2~), the closest
+point on the diagonal is ($\bar{z}$, $\bar{z}$), and the three points
+(0, 0), ($\bar{z}$, $\bar{z}$), and (*z*~1~, *z*~2~) form a right
+triangle. The leg along the diagonal has length $\sqrt{2}\,|\bar{z}|$
+and reflects level. The leg perpendicular to the diagonal has length
+$\sqrt{(z_{1} - \bar{z})^{2} + (z_{2} - \bar{z})^{2}} = |z_{1} - z_{2}|/\sqrt{2}$,
+which for two scores equals the ISD of @eq-s2. The hypotenuse is the
+distance of the profile from the average person. With *p* scores the
+same picture holds in *p* dimensions: the leg along the line of flat
+profiles has length $\sqrt{p}\,|\bar{z}|$, the perpendicular leg has
+length $\sqrt{p - 1}\,s$, and the Pythagorean theorem gives @eq-ss.
+
+**A4. The centering matrix.** The deviations of each score from the
+person's own mean are obtained by multiplying the profile by the
+*centering matrix*, $\mathbf{C} = \mathbf{I} - \frac{1}{p}\mathbf{J}$,
+where **I** is the identity matrix and **J** is a *p* × *p* matrix of
+ones. The sum of squared deviations is then
+$\mathbf{z}^{\top}\mathbf{Cz} = (p - 1)s^{2}$. The *trace*, tr(...), is
+the sum of the diagonal entries of a square matrix, and tr(**CΣ**) is
+the total variance that remains after each person's mean is removed.
+
+**A5. Expected dispersion.** In any population with test means *μ~j~*,
+standard deviations *σ~j~*, and correlations *r~jk~*, the expected
+square of a difference is its variance plus its squared mean, $$
+E\left( Z_{j} - Z_{k} \right)^{2} = \underbrace{\sigma_{j}^{2} + \sigma_{k}^{2}}_{\text{variances}} - \underbrace{2\,r_{jk}\,\sigma_{j}\,\sigma_{k}}_{\text{correlation}} + \underbrace{\left( \mu_{j} - \mu_{k} \right)^{2}}_{\text{mean offsets}}.
+$$ Averaging over the *p*(*p* − 1)/2 pairs as in @eq-pairwise gives
+@eq-es2gen. In the reference population every *σ~j~* = 1 and every
+*μ~j~* = 0, so each pair contributes 2(1 − *r~jk~*), and the average is
+@eq-es2. When the scores are equally correlated, subtracting the
+person's mean from @eq-equi gives
+$Z_{j} - \bar{Z} = \sqrt{1 - \rho}\,(E_{j} - \bar{E})$, so the shape
+part of the profile depends on the independent parts *E~j~* alone.
+
+**A6. Normal vectors, projections, and quadratic forms.** Three facts
+about a profile **z** that follows a multivariate normal distribution
+with mean **μ** and covariance matrix **Σ** are used in Appendix B.
+First, if **Σ** = **I** and the vectors **v**~1~, ..., **v**~*q*~ are
+orthonormal (each of length one and perpendicular to the others), the
+projections **v**~*i*~^⊤^**z** are independent normal variables with
+variance one, because rotating a standard normal vector leaves its
+distribution unchanged. It follows that the squared length of the
+projection of a standard normal vector onto a *q*-dimensional subspace
+follows the chi-square distribution with *q* degrees of freedom, and
+that the squared lengths of its projections onto perpendicular subspaces
+are independent. Second, for any symmetric matrix **A**, the quadratic
+form **z**^⊤^**Az** has mean tr(**AΣ**) + **μ**^⊤^**Aμ** for any
+distribution with finite variances and, when **z** is normal, variance
+$$
+\mathrm{Var}\left( \mathbf{z}^{\top}\mathbf{A}\mathbf{z} \right) = 2\,\mathrm{tr}\left( \mathbf{A\Sigma A\Sigma} \right) + 4\,\boldsymbol{\mu}^{\top}\mathbf{A\Sigma A}\boldsymbol{\mu}.
+$$ Third, if two profiles **z**~1~ and **z**~2~, such as one person's
+scores on two occasions, are jointly normal with the same mean **μ** and
+covariance matrix **Σ** and with a symmetric cross-covariance matrix
+**S** = Cov(**z**~1~, **z**~2~), then $$
+\mathrm{Cov}\left( \mathbf{z}_{1}^{\top}\mathbf{A}\mathbf{z}_{1},\ \mathbf{z}_{2}^{\top}\mathbf{A}\mathbf{z}_{2} \right) = 2\,\mathrm{tr}\left( \mathbf{ASAS} \right) + 4\,\boldsymbol{\mu}^{\top}\mathbf{ASA}\boldsymbol{\mu},
+$$ which reduces to the variance when **S** = **Σ**. Both formulas
+follow from the fourth moments of normal variables
+[@mathai1992quadratic], and, unlike the formula for the mean, they
+require normality. For a single score on each occasion (**A** = 1), with
+means of zero, variances of one, and correlation *k*, they give a
+covariance of 2*k*^2^ between the two squares and a variance of 2 for
+each, so the squares correlate *k*^2^.
+
+**A7. Classification rules and the likelihood ratio.** Let *f*~0~ and
+*f*~1~ be the densities of profiles in the reference population and in a
+clinical population. Any rule that classifies profiles can be written as
+a function *φ*(**z**) between 0 and 1, the probability that the rule
+calls the profile clinical. A cutoff on a composite, on a count of low
+scores, or on a dispersion index is such a rule, with values strictly
+between 0 and 1 needed only to break ties when the summary takes few
+distinct values. The rule's false-positive rate is *α* = *E*~0~(*φ*) and
+its sensitivity is *E*~1~(*φ*), where the subscript names the population
+over which the average is taken, and the receiver operating
+characteristic (ROC) curve of a summary plots sensitivity against
+false-positive rate as its cutoff varies. The AUC is the area under that
+curve, which equals the probability that a randomly chosen clinical
+profile is ranked beyond a randomly chosen reference profile, with ties
+counted as one half. The *likelihood ratio* of a profile is Λ(**z**) =
+*f*~1~(**z**)/*f*~0~(**z**), and B4 shows that a cutoff on Λ has the
+highest sensitivity at every false-positive rate.
+
+::: {custom-style="Page Break Before"}
+**Appendix B: Proofs**
+:::
+
+This appendix proves the results stated in the text, in the order in
+which they appear. Each proof states the assumptions it uses, so the
+conditions under which a result holds can be read from the proof itself.
+Most of the arguments need only the rules for the means and variances of
+sums; the rest use the facts about normal vectors, quadratic forms, and
+likelihood ratios collected in A6 and A7, and those that require
+normality say so.
+
+**B1. Spread as the average discrepancy.** For any scores *z*~1~, ...,
+*z~p~* with mean $\bar{z}$,
+$$\sum_{j < k}\left( z_{j} - z_{k} \right)^{2} = p\sum_{j}z_{j}^{2} - \left( \sum_{j}z_{j} \right)^{2} = p\sum_{j}\left( z_{j} - \bar{z} \right)^{2}.$$
+Dividing both sides by *p*(*p* − 1) gives @eq-pairwise. For the patient,
+the 36 squared pairwise differences sum to
+`r fmt(sum(outer(10*z,10*z,"-")^2)/2, 0)` *T*^2^; their mean is
+`r fmt(sum(outer(10*z,10*z,"-")^2)/2/36, 1)`, and half of that is
+`r fmt(sum(outer(10*z,10*z,"-")^2)/2/72, 1)` *T*^2^, which is *s*^2^ =
+`r fmt(s2, 3)` in *z* units.
+
+**B2. Expected dispersion (Results 1, 4, and 9).** Write
+$s^{2} = \mathbf{z}^{\top}\mathbf{Cz}/(p - 1)$. For any random vector
+with mean **μ** and covariance **Σ** and any fixed symmetric matrix
+**A**,
+$E(\mathbf{z}^{\top}\mathbf{Az}) = \mathrm{tr}(\mathbf{A\Sigma}) + \boldsymbol{\mu}^{\top}\mathbf{A}\boldsymbol{\mu}$.
+Taking **A** = **C**/(*p* − 1) gives @eq-es2gen with no assumption
+beyond finite variances. With **Σ** = **R** and **μ** = **0**,
+tr(**CR**) = (*p* − 1)(1 − $\bar{r}$), so *E*(*s*^2^) = 1 − $\bar{r}$
+(@eq-es2), and with **μ** = **m**, @eq-offset follows. For a deficit of
+*δ* on *k* of *p* tests, the sum of squared deviations of the means from
+their own average is *kδ*^2^(1 − *k*/*p*)^2^ + (*p* − *k*)(*δk*/*p*)^2^
+= *δ*^2^*k*(*p* − *k*)/*p*, which is @eq-domain.
+
+**B3. Level and shape.**
+$\sum_{j}z_{j}^{2} = \sum_{j}\left\lbrack \bar{z} + (z_{j} - \bar{z}) \right\rbrack^{2} = p\bar{z}^{2} + 2\bar{z}\sum_{j}(z_{j} - \bar{z}) + \sum_{j}(z_{j} - \bar{z})^{2}$,
+and the middle term is zero because deviations from a mean sum to zero.
+This is @eq-ss. For the patient, `r fmt(sum(z^2))` = 9 ×
+`r fmt(zbar^2, 3)` + 8 × `r fmt(s2, 3)` = `r fmt(9*zbar^2)` +
+`r fmt(8*s2)`.
+
+**B4. No summary separates two populations better than the likelihood
+ratio (the idealized battery and Results 5 and 6).** Fix a
+false-positive rate *α*, and let *φ*\* call a profile clinical when
+Λ(**z**) \> *c*, with *c* chosen so that *E*~0~(*φ*\*) = *α*. Such a *c*
+exists whenever Λ has a continuous distribution, as it does for the
+normal models in the text; otherwise, profiles with Λ = *c* are called
+clinical with whatever probability is needed. For any other rule *φ*
+with the same false-positive rate, the product \[*φ*\*(**z**) −
+*φ*(**z**)\]\[*f*~1~(**z**) − *c f*~0~(**z**)\] is never negative,
+because the first factor is non-negative wherever *f*~1~ \> *c f*~0~ and
+non-positive wherever *f*~1~ \< *c f*~0~. Integrating over all profiles
+gives *E*~1~(*φ*\*) − *E*~1~(*φ*) ≥ *c*\[*E*~0~(*φ*\*) − *E*~0~(*φ*)\] =
+0, which is the Neyman–Pearson lemma. The likelihood ratio's ROC curve
+therefore lies on or above that of every other rule at every
+false-positive rate, and its AUC is at least as large. The argument
+applies to any pair of distributions, so it applies equally to the
+distributions of a summary such as the pair ($\bar{z}$, *s*): a rule
+based on the CoV, which is a function of that pair, is a rule based on
+the pair and cannot exceed the AUC of the pair's own likelihood ratio
+(Result 5).
+
+When both populations are multivariate normal with a common correlation
+matrix **R** and mean profiles **0** and **δ**, the logarithm of the
+likelihood ratio is $$
+\log \Lambda(\mathbf{z}) = \boldsymbol{\delta}^{\top}\mathbf{R}^{-1}\mathbf{z} - \tfrac{1}{2}\,\boldsymbol{\delta}^{\top}\mathbf{R}^{-1}\boldsymbol{\delta},
+$$ an increasing function of the linear discriminant *D* =
+**δ**^⊤^**R**^−1^**z**, so a cutoff on *D* is a cutoff on Λ. *D* is
+normal with variance Δ^2^ = **δ**^⊤^**R**^−1^**δ** in both populations,
+with mean 0 in the reference population and Δ^2^ in the clinical one.
+The difference between the discriminant of a clinical profile and that
+of an independent reference profile is therefore normal with mean Δ^2^
+and variance 2Δ^2^, and it is positive with probability
+$\Phi(\Delta^{2}/\sqrt{2\Delta^{2}}) = \Phi(\Delta/\sqrt{2})$, which is
+@eq-auc (Result 6).
+
+**B5. The distribution of dispersion and of *Q* (Result 1).** Assume
+that **R** is invertible, as it is unless one score is an exact function
+of others (Result 10), and let **w** = **R**^−1/2^**z**, where
+**R**^1/2^ is the symmetric square root of **R**, so that **w** is
+standard normal. Then (*p* − 1)*s*^2^ = **z**^⊤^**Cz** = **w**^⊤^**Mw**
+with **M** = **R**^1/2^**CR**^1/2^. The matrix **M** is symmetric, has
+rank *p* − 1 because **C** does, and has the same nonzero eigenvalues
+*λ*~1~, ..., *λ~p~*~−1~ as **CR**, since **R**^−1/2^**MR**^1/2^ =
+**CR**. Writing **M** as the sum of *λ~i~***v**~*i*~**v**~*i*~^⊤^ over
+its orthonormal eigenvectors expresses **w**^⊤^**Mw** as the sum of
+*λ~i~*(**v**~*i*~^⊤^**w**)^2^, and by A6 the projections
+**v**~*i*~^⊤^**w** are independent standard normal variables, which is
+@eq-weighted. The weights sum to tr(**CR**) = (*p* − 1)(1 − $\bar{r}$)
+by B2. With equal correlations, **CR** = (1 − *ρ*)**C**, so every
+nonzero eigenvalue is 1 − *ρ*, and @eq-weighted becomes @eq-chisq.
+
+For *Q*, let **a** = **R**^−1/2^**1**, where **1** is a vector of ones,
+and let **P** = **aa**^⊤^/(**a**^⊤^**a**) be the projection onto **a**.
+The squared Mahalanobis distance of the profile from the normative mean
+then splits as $$
+\mathbf{z}^{\top}\mathbf{R}^{-1}\mathbf{z} = \mathbf{w}^{\top}\mathbf{w} = \underbrace{\mathbf{w}^{\top}\mathbf{P}\mathbf{w}}_{\text{level}} + \underbrace{\mathbf{w}^{\top}\left( \mathbf{I} - \mathbf{P} \right)\mathbf{w}}_{Q},
+$$ where the level component equals
+$(\mathbf{1}^{\top}\mathbf{R}^{-1}\mathbf{z})^{2}/(\mathbf{1}^{\top}\mathbf{R}^{-1}\mathbf{1})$,
+the square of the standardized correlation-weighted composite, and *Q*
+is the index computed in Appendix C. **P** and **I** − **P** project
+onto perpendicular subspaces of dimensions 1 and *p* − 1, so by A6 the
+level component and *Q* are independent and follow chi-square
+distributions with 1 and *p* − 1 degrees of freedom, for every
+invertible **R**. Adding a constant *c* to every score adds *c***a** to
+**w**, which **I** − **P** removes, so *Q* depends only on the shape of
+the profile. The level that is independent of *Q* is the
+correlation-weighted composite **1**^⊤^**R**^−1^**z**; the OTBM is
+independent of *Q* only when **R1** is proportional to **1**, that is,
+when every test has the same average correlation with the battery. With
+equal correlations, **R**^−1^ acts on the shape part of a profile as
+division by 1 − *ρ*, so *Q* = (*p* − 1)*s*^2^/(1 − *ρ*), the left-hand
+side of @eq-chisq.
+
+**B6. Zero correlation of level and dispersion (Result 2).** Suppose the
+population is symmetric around its mean profile, so that a profile and
+its reflection are equally probable. A level statistic changes sign
+under reflection, while a dispersion statistic is unchanged by
+reflection and by adding a constant to every score. The covariance of
+the two therefore equals its own negative and must be zero. Symmetry is
+the only property used, which is why a nonzero correlation requires
+asymmetry.
+
+**B7. The U shape (Result 2).** Let *u* be the standardized composite on
+an idealized battery. Given *u*, the profile is normal, and B2 gives
+$$E\left( s^{2} \mid u \right) = 1 - \bar{r} + \frac{v_{h}}{\bar{G}}\left( u^{2} - 1 \right),$$
+where *v~h~* is the variance (divisor *p* − 1) of the row means of **R**
+(each test's average correlation with the battery, including its
+correlation of 1 with itself) and
+$\bar{G} = \lbrack 1 + (p - 1)\bar{r}\rbrack/p$ is the variance of the
+OTBM. When every row of **R** has the same sum, *v~h~* = 0 and the shape
+part of the profile is independent of level.
+
+**B8. The reliability of dispersion (Results 3 and 9).** Suppose that
+each test has reliability *r~j~*, that measurement errors are
+independent across tests and occasions, and that a person's normed
+scores at the two testings are normal with the same mean **m** (zero
+under correct norms, the offsets of Result 9 otherwise) and correlation
+matrix **R**. The cross-covariance of the two profiles is then **S** =
+**R** − **Ψ**, where **Ψ** is the diagonal matrix of error variances 1 −
+*r~j~*, and A6 with **A** = **C** gives, for any battery, $$
+\mathrm{Corr}\left( s_{1}^{2},\ s_{2}^{2} \right) = \frac{\mathrm{tr}\left( \mathbf{CSCS} \right) + 2\,\mathbf{m}^{\top}\mathbf{CSC}\mathbf{m}}{\mathrm{tr}\left( \mathbf{CRCR} \right) + 2\,\mathbf{m}^{\top}\mathbf{CRC}\mathbf{m}}.
+$$ With equal correlations *ρ* and a common reliability *r*, **CRC** =
+(1 − *ρ*)**C** and **CSC** = (*r* − *ρ*)**C**, and because **C** is a
+projection of rank *p* − 1, the formula reduces to *k*^2^ when **m** =
+**0** (@eq-rel), with *p* cancelling. With offsets it becomes
+$(w_{1}k^{2} + w_{2}k)/(w_{1} + w_{2})$, with *w*~1~ = (*p* − 1)(1 −
+*ρ*)^2^ and *w*~2~ = 2(1 − *ρ*)**m**^⊤^**Cm**, which lies between *k*^2^
+and *k*. If people also differ in stable ways in the shape of their true
+profiles, through independent person-specific deviations of variance *ω*
+on each test, *ω***I** is added to both **R** and **S**, and the same
+steps give $[(r - \rho + \omega)/(1 - \rho + \omega)]^{2}$. Unlike B2,
+this result uses normality, through A6.
+
+**B9. Subgroups with different deficit profiles (Result 4).** Let a
+group consist of subgroups *g* with proportions *π~g~*, mean profiles
+**μ**~*g*~, and a common covariance matrix **Σ**. The group's mean
+profile is
+$\bar{\boldsymbol{\mu}} = \sum_{g}\pi_{g}\boldsymbol{\mu}_{g}$, and by
+the law of total covariance its covariance matrix is
+$\boldsymbol{\Sigma} + \sum_{g}\pi_{g}(\boldsymbol{\mu}_{g} - \bar{\boldsymbol{\mu}})(\boldsymbol{\mu}_{g} - \bar{\boldsymbol{\mu}})^{\top}$.
+Its variance term is therefore $$
+\frac{\mathrm{tr}(\mathbf{C\Sigma})}{p - 1} + \frac{1}{p - 1}\sum_{g}\pi_{g}\left( \boldsymbol{\mu}_{g} - \bar{\boldsymbol{\mu}} \right)^{\top}\mathbf{C}\left( \boldsymbol{\mu}_{g} - \bar{\boldsymbol{\mu}} \right).
+$$ The first part is each subgroup's own variance term. The second is
+never negative and is zero only when every **C**(**μ**~*g*~ −
+$\bar{\boldsymbol{\mu}}$) is zero, that is, when the subgroups' profiles
+differ at most by a constant shift and so have the same shape. When the
+subgroups also differ in covariance, the first part becomes the weighted
+average of their variance terms, and the group then spreads more than
+its subgroups do on average but not necessarily more than each of them.
+Normality is not used.
+
+**B10. Common bounds (Result 7).** Clamping to an interval never
+increases the distance between two numbers. Applied to every score, it
+cannot increase any pairwise difference, so by B1 it cannot increase
+*s*^2^. With different bounds for different tests, the argument fails,
+and the example in Result 7 shows that *s*^2^ can rise.
+
+**B11. Floors under demographic norms (Result 7).** Suppose that test
+*j* is normed by a linear regression on demographic characteristics
+**d**, so that
+$z_{j} = (x_{j} - \gamma_{j0} - \boldsymbol{\gamma}_{j}^{\top}\mathbf{d})/\sigma_{j}$,
+and that its raw scores cannot fall below *f~j~*. A person with
+characteristics **d** then has the normed floor
+$(f_{j} - \gamma_{j0} - \boldsymbol{\gamma}_{j}^{\top}\mathbf{d})/\sigma_{j}$
+on test *j*. For two people with characteristics **d** and **d**′, the
+floors on test *j* differ by
+$\boldsymbol{\gamma}_{j}^{\top}(\mathbf{d}' - \mathbf{d})/\sigma_{j}$,
+the demographic effect on that test in standard deviation units, so
+their vectors of floors differ by more than a constant shift unless that
+effect is the same on every test. A person whose scores all sit at their
+floors has a profile equal to their own vector of floors, so the
+dispersion that severe impairment approaches, and the severity at which
+each floor is reached, both depend on **d**. Nothing in the argument
+requires the norms to be wrong, since the normed scores have mean zero
+and standard deviation one at every value of **d**, and the same holds
+for ceilings.
+
+**B12. Demographic adjustment (Result 11).** If a standardized covariate
+*x* correlates *β* with every test and
+$Z_{j}^{\text{adj}} = (Z_{j} - \beta x)/\sqrt{1 - \beta^{2}}$, the
+adjusted correlations are (*r~jk~* − *β*^2^)/(1 − *β*^2^), so 1 −
+$\bar{r}$ becomes (1 − $\bar{r}$)/(1 − *β*^2^). This is @eq-adj. For
+unadjusted scores whose correlations with the covariate are the vector
+**b**, B2 gives
+$$E\left( s^{2} \mid x \right) = \frac{\mathrm{tr}\left\{ \mathbf{C}\left( \mathbf{R} - \mathbf{b}\mathbf{b}^{\top} \right) \right\} + x^{2}\,\mathbf{b}^{\top}\mathbf{C}\mathbf{b}}{p - 1}.$$
+
+**B13. Selection by a rule (Result 12).** B2 holds for any group with
+finite variances, including the people whose profiles fall inside a
+rule's region. For rules that count low scores, that group's means and
+covariances have no simple closed form, so Table 5 computes them by
+simulation.
+
+**B14. Signatures of a trait and of a mixture (the section on evidence
+for a dispersion construct).** Both arguments assume equal correlations
+*ρ*, write *n* = *p* − 1, and compare a population with the multivariate
+normal population that has the same mean and covariance, for which A6
+fixes the variance of *s*^2^. For a trait, let each person carry a
+stable scale *τ* ≥ 0 for the shape of their profile, independent of
+everything else, with mean 1 and variance *v* \> 0, so that
+$Z_{j} = \sqrt{\rho}\,G + \sqrt{\tau(1 - \rho)}\,E_{j}$ in the notation
+of @eq-equi. Because *τ* averages 1, the scores have exactly the
+correlations of the idealized battery. Given *τ*, (*p* − 1)*s*^2^/(1 −
+*ρ*) is *τ* times a chi-square variable *X* with *n* degrees of freedom,
+so its variance is *E*(*τ*^2^)*E*(*X*^2^) − *n*^2^ = 2*n*(1 + *v*) +
+*vn*^2^, which exceeds the multivariate normal value of 2*n*. On two
+occasions that share *τ*, with each *E~j~* having the stable share *k*
+of Result 3, the two chi-square variables have covariance 2*nk*^2^ (A6),
+and the correlation of *s*^2^ across occasions is $$
+\frac{2k^{2}(1 + v) + vn}{2(1 + v) + vn},
+$$ which equals *k*^2^ when *v* = 0 and rises toward 1 as tests are
+added when *v* \> 0.
+
+For a mixture, let a proportion *π* of the group have mean profile **δ**
+and the rest mean **0**, both with correlation matrix **R**, and let *a*
+be the length of **Cδ**, which is zero only for a flat deficit, and
+**u** = **Cδ**/*a*. The shape part of a profile then splits into its
+projection *y* = **u**^⊤^**z** and the squared length *W* of the
+remainder, so that (*p* − 1)*s*^2^ = *y*^2^ + *W*. Within each subgroup
+the shape part has covariance (1 − *ρ*)**C**, so by A6 *W* is
+independent of *y* and has the same distribution in both subgroups,
+while *y* = *aB* + *e*, where *B* is 1 for members of the deficit
+subgroup and 0 otherwise and *e* is normal with variance 1 − *ρ*. The
+multivariate normal population with the same mean and covariance has the
+same *W* and a normal *y* with the same mean and variance, so the two
+populations differ only in the fourth moment of *y*. Expanding both
+fourth moments gives the excess variance of (*p* − 1)*s*^2^ in the
+mixture, $$
+\mathrm{Var}_{\text{mixture}} - \mathrm{Var}_{\text{normal}} = a^{4}\,\pi(1 - \pi)\left( 1 - 2\pi - 2\pi^{2} \right),
+$$ which is positive when $\pi < (\sqrt{3} - 1)/2 \approx .37$, so a
+mixture in which the deficit subgroup is the smaller one produces the
+first signature. It produces the second whenever the deficit spans a
+fixed share of the tests, because *a*^2^/(*p* − 1) then stays constant
+as tests are added while the remaining parts of each person's *s*^2^
+settle to their averages. Each person's *s*^2^ therefore comes to
+identify their subgroup, and its test-retest correlation rises toward 1
+if subgroup membership is stable.
+
+::: {custom-style="Page Break Before"}
+**Appendix C: Computing an Exact Dispersion Percentile**
+:::
+
+For a battery whose tests intercorrelate roughly equally at *ρ*, the
+percentile of an observed ISD (*s*, in *z* units) follows from
+@eq-chisq:
+
+``` r
+100 * pchisq((p - 1) * s^2 / (1 - rho), df = p - 1)
+```
+
+For the patient (*p* = 9, *s*^2^ = `r fmt(s2, 3)`, *ρ* = .35), this
+returns `r fmt(pct_isd(.35), 1)`. For any correlation matrix **R**, the
+weights in @eq-weighted are the nonzero eigenvalues of **CR**, and the
+percentile is computed with Imhof's [-@imhof1961computing] method in the
+CompQuadForm package:
+
+``` r
+C <- diag(p) - matrix(1 / p, p, p)
+lambda <- eigen(C %*% R %*% C, symmetric = TRUE)$values[1:(p - 1)]
+100 * (1 - CompQuadForm::imhof((p - 1) * s^2, lambda)$Qq)
+```
+
+The percentile of the correlation-weighted index *Q* is the chi-square
+distribution function with *p* − 1 degrees of freedom:
+
+``` r
+Ri <- solve(R); one <- rep(1, p)
+Q <- drop(t(z) %*% Ri %*% z - (t(one) %*% Ri %*% z)^2 / (t(one) %*% Ri %*% one))
+100 * pchisq(Q, df = p - 1)
+```
+
+The maximum discrepancy can be computed exactly only in special cases: two tests, three tests, and batteries whose tests have equal means, standard deviations, and intercorrelations (Result 1). For any other battery, its percentile must be computed numerically. The **mvnrange** R package [@goette2026mvnrange] computes it for any means, standard deviations, and correlation matrix, using the exact methods in those special cases and, otherwise, quadrature under a fitted factor model or quasi-Monte Carlo integration, which give close approximations rather than exact values. For an observed maximum discrepancy `md` in *z* units, the percentile is
+
+``` r
+# remotes::install_github("w-goette/mvnrange")
+100 * mvnrange::pmaxdiff(md, p = p, cor = R)
+```
+
+and `mvnrange::maxdiff_engine(p = p, cor = R)` reports which method was used. None of the values reported in this article were computed with the package.

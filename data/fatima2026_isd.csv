@@ -1,0 +1,10 @@
+group,index,isd_mean,isd_sd
+normal,global,1.07,0.25
+mci_converter,global,1.09,0.28
+dementia_converter,global,1.15,0.31
+normal,language,0.97,0.48
+mci_converter,language,0.98,0.54
+dementia_converter,language,0.88,0.44
+normal,memory_lm,0.29,0.22
+mci_converter,memory_lm,0.28,0.25
+dementia_converter,memory_lm,0.31,0.29
